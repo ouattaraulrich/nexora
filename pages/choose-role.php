@@ -18,193 +18,65 @@ if (!empty(currentRole()) && currentRole() !== 'nouveau') {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bienvenue — <?= APP_NAME ?></title>
+    <title>Choisir mon profil — <?= e(APP_NAME) ?></title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="<?= APP_URL ?>/assets/css/nexora.css">
-
-    <style>
-        :root {
-            --primary-gradient: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
-            --glass-bg: rgba(255, 255, 255, 0.8);
-        }
-
-        body {
-            background: #f8fafc;
-            background-image: radial-gradient(at 0% 0%, hsla(253,16%,7%,1) 0, transparent 50%), 
-                              radial-gradient(at 50% 0%, hsla(225,39%,30%,1) 0, transparent 50%), 
-                              radial-gradient(at 100% 0%, hsla(339,49%,30%,1) 0, transparent 50%);
-            min-height: 100vh;
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            display: flex;
-            align-items: center;
-        }
-
-        .main-card {
-            background: var(--glass-bg);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            border-radius: 40px;
-            padding: 4rem 2rem;
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-        }
-
-        /* On cache le vrai input radio */
-        .role-selector input[type="radio"] {
-            display: none;
-        }
-
-        .role-option {
-            background: white;
-            border: 2px solid transparent;
-            border-radius: 24px;
-            padding: 2rem;
-            height: 100%;
-            cursor: pointer;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            position: relative;
-        }
-
-        .role-option:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
-        }
-
-        /* Style quand coché */
-        .role-selector input[type="radio"]:checked + .role-option {
-            border-color: #4f46e5;
-            background: #f5f3ff;
-        }
-
-        .role-selector input[type="radio"]:checked + .role-option .check-mark {
-            opacity: 1;
-            transform: scale(1);
-        }
-
-        .check-mark {
-            position: absolute;
-            top: 15px;
-            right: 15px;
-            width: 24px;
-            height: 24px;
-            background: #4f46e5;
-            color: white;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 0.8rem;
-            opacity: 0;
-            transform: scale(0);
-            transition: 0.3s;
-        }
-
-        .icon-box {
-            width: 64px;
-            height: 64px;
-            border-radius: 16px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.75rem;
-            margin-bottom: 1.5rem;
-            background: #f1f5f9;
-            color: #64748b;
-            transition: 0.3s;
-        }
-
-        .role-selector input[type="radio"]:checked + .role-option .icon-box {
-            background: #4f46e5;
-            color: white;
-        }
-
-        .btn-next {
-            background: var(--primary-gradient);
-            border: none;
-            padding: 1rem 3rem;
-            border-radius: 100px;
-            color: white;
-            font-weight: 700;
-            letter-spacing: 0.5px;
-            transition: 0.3s;
-            margin-top: 2rem;
-        }
-
-        .btn-next:disabled {
-            background: #cbd5e1;
-            transform: none !important;
-        }
-
-        .btn-next:hover:not(:disabled) {
-            box-shadow: 0 10px 25px rgba(79, 70, 229, 0.4);
-            transform: scale(1.02);
-        }
-    </style>
+    <link rel="stylesheet" href="<?= APP_URL ?>/assets/css/auth.css">
 </head>
 <body>
-
-<div class="container">
-    <div class="row justify-content-center">
-        <div class="col-lg-7">
-            <div class="main-card text-center">
-                <div class="brand mb-5">
-                    <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2">Étape finale d'inscription</span>
-                </div>
-
-                <h1 class="fw-800 mb-2">Heureux de vous voir, <?= e($user['prenom_utilisateur']) ?> !</h1>
-                <p class="text-muted mb-5">Sélectionnez votre profil pour personnaliser votre expérience.</p>
-
-                <?= flashHtml() ?>
-                <form action="../actions/choose_role_action.php" method="POST" id="roleForm">
-                    <input type="hidden" name="csrf_token" value="<?= csrfToken() ?>">
-                    
-                    <div class="row g-4 role-selector text-start">
-                        <div class="col-md-6">
-                            <label class="w-100 h-100">
-                                <input type="radio" name="role" value="client" onchange="enableButton()">
-                                <div class="role-option">
-                                    <div class="check-mark"><i class="bi bi-check-lg"></i></div>
-                                    <div class="icon-box"><i class="bi bi-cart3"></i></div>
-                                    <h4 class="fw-700">Client</h4>
-                                    <p class="text-muted small mb-0">Je cherche des prestataires qualifiés pour réaliser mes projets.</p>
-                                </div>
-                            </label>
-                        </div>
-
-                        <div class="col-md-6">
-                            <label class="w-100 h-100">
-                                <input type="radio" name="role" value="prestataire" onchange="enableButton()">
-                                <div class="role-option">
-                                    <div class="check-mark"><i class="bi bi-check-lg"></i></div>
-                                    <div class="icon-box"><i class="bi bi-rocket-takeoff"></i></div>
-                                    <h4 class="fw-700">Expert</h4>
-                                    <p class="text-muted small mb-0">Je souhaite proposer mes services et booster mes revenus.</p>
-                                </div>
-                            </label>
-                        </div>
-                    </div>
-
-                    <button type="submit" id="submitBtn" class="btn btn-next" disabled>
-                        Continuer vers mon espace <i class="bi bi-arrow-right-short fs-5 ms-1"></i>
-                    </button>
-                </form>
-                
-                <p class="mt-4 text-muted" style="font-size: 0.85rem;">
-                    Vous pourrez switcher entre les deux profils à tout moment.
-                </p>
-            </div>
+<div class="auth">
+    <aside class="auth-brand">
+        <a class="auth-logo" href="<?= APP_URL ?>/pages/index.php">
+            <span class="auth-logo-mark" aria-hidden="true"><i class="bi bi-lightning-charge-fill"></i></span>
+            <?= e(APP_NAME) ?>
+        </a>
+        <div class="auth-pitch">
+            <h2>Bienvenue, <?= e($user['prenom_utilisateur']) ?>.</h2>
+            <p>Dernière étape : dites-nous comment vous allez utiliser <?= e(APP_NAME) ?>.</p>
         </div>
-    </div>
+        <p class="auth-place mb-0"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i> Abidjan, Côte d'Ivoire</p>
+    </aside>
+
+    <main class="auth-main">
+        <div class="auth-form auth-form-wide">
+            <h1 class="auth-title">Choisissez votre profil</h1>
+            <p class="auth-sub">Ce choix est définitif. Pour avoir les deux profils, il faudra créer un second compte.</p>
+
+            <?= flashHtml() ?>
+
+            <form action="../actions/choose_role_action.php" method="POST" id="roleForm">
+                <input type="hidden" name="csrf_token" value="<?= csrfToken() ?>">
+
+                <fieldset class="role-pick">
+                    <legend class="visually-hidden">Profil</legend>
+                    <label class="role-card">
+                        <input type="radio" name="role" value="client" required>
+                        <span class="role-ico" aria-hidden="true"><i class="bi bi-search"></i></span>
+                        <span class="role-text">
+                            <strong>Client</strong>
+                            <span>Je cherche un prestataire pour un service : coiffure, plomberie, cours…</span>
+                        </span>
+                        <i class="bi bi-check-circle-fill role-check" aria-hidden="true"></i>
+                    </label>
+                    <label class="role-card">
+                        <input type="radio" name="role" value="prestataire" required>
+                        <span class="role-ico" aria-hidden="true"><i class="bi bi-tools"></i></span>
+                        <span class="role-text">
+                            <strong>Prestataire</strong>
+                            <span>Je propose mes services et je veux trouver des clients. Mon profil sera vérifié par l'équipe.</span>
+                        </span>
+                        <i class="bi bi-check-circle-fill role-check" aria-hidden="true"></i>
+                    </label>
+                </fieldset>
+
+                <button type="submit" class="btn btn-primary auth-submit mt-4">Continuer vers mon espace <i class="bi bi-arrow-right" aria-hidden="true"></i></button>
+            </form>
+        </div>
+    </main>
 </div>
-
-<script>
-    function enableButton() {
-        document.getElementById('submitBtn').disabled = false;
-    }
-</script>
-
 </body>
 </html>

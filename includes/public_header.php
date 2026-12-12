@@ -1,0 +1,34 @@
+<?php
+/**
+ * En-tête des pages publiques (accueil, guide).
+ * Attend : $user, $espaceUrl. Les liens de section pointent vers l'accueil
+ * quand on n'y est pas déjà.
+ */
+$lpHome = basename($_SERVER['SCRIPT_NAME']) === 'index.php' ? '' : APP_URL . '/pages/index.php';
+?>
+<!-- ============ EN-TÊTE ============ -->
+<header class="lp-nav" id="lpNav">
+    <div class="container lp-nav-inner">
+        <a class="lp-logo" href="<?= APP_URL ?>/pages/index.php" aria-label="<?= e(APP_NAME) ?>, accueil">
+            <span class="lp-logo-mark" aria-hidden="true"><i class="bi bi-lightning-charge-fill"></i></span>
+            <?= e(APP_NAME) ?>
+        </a>
+
+        <nav class="lp-links" aria-label="Sections de la page">
+            <a href="<?= $lpHome ?>#services">Services</a>
+            <a href="<?= $lpHome ?>#fonctionnement">Paiement sécurisé</a>
+            <a href="<?= $lpHome ?>#prestataires">Devenir prestataire</a>
+            <a href="<?= $lpHome ?>#faq">Questions</a>
+        </nav>
+
+        <div class="lp-nav-actions">
+            <?php if ($user): ?>
+                <a href="<?= $espaceUrl ?>" class="btn btn-primary lp-btn">Mon espace</a>
+            <?php else: ?>
+                <a href="<?= APP_URL ?>/pages/login.php" class="lp-login">Connexion</a>
+                <a href="<?= APP_URL ?>/pages/register.php" class="btn btn-primary lp-btn">Créer un compte</a>
+            <?php endif; ?>
+        </div>
+    </div>
+</header>
+

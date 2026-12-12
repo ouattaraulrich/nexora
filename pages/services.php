@@ -18,7 +18,7 @@ $categories = $db->query("SELECT * FROM Categorie ORDER BY nom_categorie")->fetc
 $services   = $db->query("SELECT * FROM Service ORDER BY nom_service")->fetchAll();
 
 if ($role === 'prestataire') {
-    $sql  = "SELECT p.*, s.nom_service, c.nom_categorie,
+    $sql  = "SELECT p.*, s.nom_service, c.nom_categorie, c.icone_categorie,
                     u.nom_utilisateur, u.prenom_utilisateur, u.est_valide
              FROM Prestation p
              JOIN Service s    ON s.id_service    = p.id_service
@@ -34,7 +34,7 @@ if ($role === 'prestataire') {
     if ($svcId)  { $sql .= " AND s.id_service = ?";   $params[] = $svcId; }
     $sql .= " ORDER BY p.datecrea_prestation DESC";
 } else {
-    $sql  = "SELECT p.*, s.nom_service, c.nom_categorie,
+    $sql  = "SELECT p.*, s.nom_service, c.nom_categorie, c.icone_categorie,
                     u.nom_utilisateur, u.prenom_utilisateur,
                     q.nom_quartier, v.nom_ville,
                     ROUND(AVG(a.note),1) AS note_moy,
@@ -70,63 +70,87 @@ $prestations = $stmt->fetchAll();
     <title>Catalogue Services — <?= APP_NAME ?></title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="<?= APP_URL ?>/assets/css/nexora.css">
     
     <style>
-        :root {
-            --primary-color: #4f46e5;
-            --dark-text: #1e293b;
-            --light-bg: #f8fafc;
-            --border-color: #e2e8f0;
+        /* En-tête de page */
+        .sv-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-bottom: 2rem; }
+        .sv-head h1 { font-size: clamp(2rem, 4vw, 3rem); color: var(--nx-night); margin-bottom: .35rem; }
+        .sv-head p { color: var(--nx-muted); margin: 0; }
+
+        /* Recherche */
+        .sv-search {
+            display: flex; align-items: center; gap: .5rem;
+            padding: .5rem; margin-bottom: 1.25rem;
+            background: #fff; border: 1px solid var(--nx-border); border-radius: 18px;
+            box-shadow: 0 20px 40px -28px rgba(22, 19, 58, .35);
         }
-        body { background-color: #ffffff; font-family: 'Plus Jakarta Sans', sans-serif; color: var(--dark-text); }
-        .filter-section { background: var(--light-bg); border-radius: 24px; padding: 1.5rem; border: 1px solid var(--border-color); margin-bottom: 3rem; }
-        .search-input-group { background: white; border: 1px solid var(--border-color); border-radius: 12px; padding: 5px 15px; display: flex; align-items: center; }
-        .search-input-group input, .search-input-group select { border: none; background: transparent; padding: 10px; font-weight: 500; width: 100%; }
-        .service-row { border-bottom: 1px solid var(--border-color); padding: 2rem; transition: all 0.3s ease; border-radius: 16px; margin-bottom: 0.5rem; }
-        .service-row:hover { background-color: var(--light-bg); transform: translateX(10px); }
-        .cat-label { font-size: 0.7rem; font-weight: 800; text-transform: uppercase; color: var(--primary-color); background: rgba(79, 70, 229, 0.1); padding: 4px 10px; border-radius: 6px; display: inline-block; }
-        .price-display { font-size: 1.5rem; font-weight: 800; }
-        .btn-action { background: var(--primary-color); color: white; border: none; padding: 12px 30px; border-radius: 12px; font-weight: 700; transition: all 0.2s; }
-        .btn-action:hover { background: #4338ca; transform: translateY(-1px); }
+        .sv-search:focus-within { border-color: var(--nx-primary-border); box-shadow: 0 20px 40px -28px rgba(22, 19, 58, .35), var(--nx-ring); }
+        .sv-search i { margin-left: .85rem; color: var(--nx-subtle); }
+        .sv-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; padding: .7rem .25rem; font: inherit; }
+        .sv-search .btn { border-radius: 13px; padding: .7rem 1.3rem; }
 
-        /* === RESPONSIVE MOBILE === */
-        @media (max-width: 767px) {
-            .container { padding-left: 1rem !important; padding-right: 1rem !important; }
-            .container.py-5 { padding-bottom: 6rem !important; } /* dock space */
-
-            /* Filter section */
-            .filter-section { padding: 1rem; border-radius: 16px; margin-bottom: 1.5rem; }
-
-            /* Service rows: single column */
-            .service-row {
-                display: block !important;
-                padding: 1.25rem;
-            }
-            .service-row:hover { transform: none; } /* disable on mobile */
-
-            /* Price section: no side border on mobile */
-            .service-row > div:last-child {
-                border-left: none !important;
-                border-top: 1px solid var(--border-color);
-                padding: 1rem 0 0 0 !important;
-                min-width: auto !important;
-                margin-top: 0.75rem;
-            }
-            .price-display { font-size: 1.25rem; }
-            .btn-action { padding: 10px 20px; width: 100%; margin-top: 0.5rem; }
-
-            /* Page title */
-            h1.display-5 { font-size: 1.8rem; }
+        /* Filtre par catégorie, en pastilles */
+        .sv-chips { display: flex; gap: .5rem; overflow-x: auto; padding-bottom: .5rem; margin-bottom: 2rem; scrollbar-width: thin; }
+        .sv-chip {
+            flex: none; display: inline-flex; align-items: center; gap: .4rem;
+            padding: .5rem .95rem; border-radius: 999px;
+            background: #fff; border: 1px solid var(--nx-border);
+            color: var(--nx-text); font-weight: 600; font-size: .9rem; text-decoration: none;
+            transition: border-color .15s ease, background-color .15s ease, color .15s ease;
         }
+        .sv-chip:hover { border-color: var(--nx-primary-border); color: var(--nx-primary-dark); }
+        .sv-chip.is-active { background: var(--nx-night); border-color: var(--nx-night); color: #fff; }
+        .sv-chip i { color: var(--nx-primary); }
+        .sv-chip.is-active i { color: #a5b4fc; }
 
-        @media (max-width: 480px) {
-            .filter-section { padding: 0.85rem; }
-            .search-input-group { padding: 4px 10px; }
-            .service-row { padding: 1rem; border-radius: 12px; }
+        /* Cartes d'offres */
+        .sv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.25rem; }
+        .sv-card {
+            display: flex; flex-direction: column;
+            padding: 1.4rem;
+            background: #fff; border: 1px solid var(--nx-border); border-radius: 22px;
+            transition: border-color .2s ease, box-shadow .2s ease;
+        }
+        .sv-card:hover { border-color: var(--nx-primary-border); box-shadow: 0 22px 40px -28px rgba(var(--nx-primary-rgb), .6); }
+        .sv-card-top { display: flex; align-items: center; gap: .75rem; margin-bottom: 1rem; }
+        .sv-ico {
+            flex: none; display: grid; place-items: center;
+            width: 44px; height: 44px; border-radius: 13px;
+            background: var(--nx-primary-soft); color: var(--nx-primary); font-size: 1.2rem;
+        }
+        .sv-cat { font-size: .82rem; font-weight: 700; color: var(--nx-primary-dark); line-height: 1.2; }
+        .sv-cat small { display: block; font-weight: 500; color: var(--nx-muted); font-size: .8rem; }
+        .sv-off { margin-left: auto; }
+        .sv-card h2 { font-family: var(--nx-font); font-size: 1.15rem; font-weight: 800; letter-spacing: -.01em; color: var(--nx-night); margin-bottom: .4rem; }
+        .sv-desc { color: var(--nx-muted); font-size: .92rem; line-height: 1.55; margin-bottom: 1rem; }
+        .sv-who { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem .9rem; margin-top: auto; font-size: .87rem; font-weight: 600; color: var(--nx-text); }
+        .sv-av {
+            display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+            background: #fff7ed; color: var(--nx-orange-ink); font-size: .75rem; font-weight: 800;
+        }
+        .sv-who .bi-geo-alt { color: var(--nx-subtle); }
+        .sv-rate { color: var(--nx-orange-ink); }
+        .sv-rate i { color: var(--nx-orange); }
+        .sv-rate span { color: var(--nx-muted); font-weight: 500; }
+        .sv-foot {
+            display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+            margin-top: 1.1rem; padding-top: 1.1rem; border-top: 2px dashed var(--nx-border);
+        }
+        .sv-price { font-family: var(--nx-display); font-stretch: 112%; font-weight: 850; font-size: 1.5rem; color: var(--nx-night); letter-spacing: -.02em; line-height: 1; }
+        .sv-price small { font-family: var(--nx-font); font-size: .75rem; font-weight: 700; color: var(--nx-muted); letter-spacing: 0; }
+        .sv-price.is-quote { font-family: var(--nx-font); font-size: .95rem; font-weight: 700; color: var(--nx-muted); }
+        .sv-foot .btn { border-radius: 12px; padding: .6rem 1.1rem; white-space: nowrap; }
+
+        .sv-empty { text-align: center; padding: 4rem 1rem; background: #fff; border: 1px dashed var(--nx-border); border-radius: 22px; color: var(--nx-muted); }
+        .sv-empty i { font-size: 2.2rem; color: var(--nx-primary); display: block; margin-bottom: .75rem; }
+
+        @media (max-width: 575.98px) {
+            .sv-grid { grid-template-columns: 1fr; }
+            .sv-search .btn span { display: none; }
         }
     </style>
 </head>
@@ -134,102 +158,111 @@ $prestations = $stmt->fetchAll();
 
 <?php include __DIR__ . '/../includes/navbar.php'; ?>
 
-<div class="container py-5">
+<main class="container py-5">
     <?= flashHtml() ?>
 
-    <div class="mb-5 d-md-flex align-items-end justify-content-between text-center text-md-start">
+    <div class="sv-head">
         <div>
-            <h1 class="fw-800 display-5"><?= $role === 'prestataire' ? 'Mes prestations' : 'Catalogue des services' ?></h1>
-            <p class="text-muted mb-0"><?= $role === 'prestataire' ? count($prestations) . ' prestation(s) publiée(s).' : 'Trouvez l\'expertise dont vous avez besoin.' ?></p>
+            <h1><?= $role === 'prestataire' ? 'Mes prestations' : 'Trouver un prestataire' ?></h1>
+            <p><?php if ($role === 'prestataire'): ?><?= count($prestations) ?> prestation<?= count($prestations) > 1 ? 's' : '' ?> publiée<?= count($prestations) > 1 ? 's' : '' ?>.<?php else: ?>Comparez les offres et les prix, puis commandez. Votre paiement reste protégé.<?php endif; ?></p>
         </div>
         <?php if ($role === 'prestataire'): ?>
             <?php if (!empty($user['est_valide'])): ?>
-                <a href="<?= APP_URL ?>/pages/create_prestation.php" class="btn-action d-inline-block text-decoration-none mt-3 mt-md-0">
-                    <i class="bi bi-plus-lg me-1"></i> Nouvelle prestation
+                <a href="<?= APP_URL ?>/pages/create_prestation.php" class="btn btn-primary">
+                    <i class="bi bi-plus-lg me-1" aria-hidden="true"></i> Nouvelle prestation
                 </a>
             <?php else: ?>
-                <span class="badge bg-warning-subtle text-warning-emphasis rounded-pill px-3 py-2 mt-3 mt-md-0">
-                    <i class="bi bi-hourglass-split me-1"></i> Compte en attente de validation
+                <span class="badge bg-warning-subtle text-warning-emphasis rounded-pill px-3 py-2">
+                    <i class="bi bi-hourglass-split me-1" aria-hidden="true"></i> Compte en attente de validation
                 </span>
             <?php endif; ?>
         <?php endif; ?>
     </div>
 
-    <div class="filter-section shadow-sm">
-        <form method="GET" class="row g-3">
-            <div class="col-md-5">
-                <div class="search-input-group">
-                    <i class="bi bi-search text-muted"></i>
-                    <input type="text" name="q" placeholder="Rechercher..." value="<?= e($search) ?>">
-                </div>
-            </div>
-            <div class="col-md-3">
-                <div class="search-input-group">
-                    <select name="categorie">
-                        <option value="0">Toutes catégories</option>
-                        <?php foreach ($categories as $c): ?>
-                            <option value="<?= $c['id_categorie'] ?>" <?= $catId == $c['id_categorie'] ? 'selected' : '' ?>><?= e($c['nom_categorie']) ?></option>
-                        <?php endforeach; ?>
-                    </select>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <button type="submit" class="btn-action w-100">Appliquer les filtres</button>
-            </div>
-        </form>
-    </div>
+    <form method="GET" class="sv-search" role="search">
+        <?php if ($catId): ?><input type="hidden" name="categorie" value="<?= $catId ?>"><?php endif; ?>
+        <i class="bi bi-search" aria-hidden="true"></i>
+        <label class="visually-hidden" for="svQ">Rechercher une prestation</label>
+        <input type="search" id="svQ" name="q" placeholder="Tresses, fuite d'eau, cours de maths…" value="<?= e($search) ?>">
+        <button type="submit" class="btn btn-primary"><i class="bi bi-search d-sm-none" aria-hidden="true"></i><span>Rechercher</span></button>
+    </form>
 
-    <div class="service-list px-2">
-        <?php foreach ($prestations as $p): ?>
-        <div class="service-row d-md-flex align-items-center justify-content-between">
-            <div class="flex-grow-1 pe-md-4">
-                <span class="cat-label"><?= e($p['nom_categorie']) ?></span>
-                <h2 class="fw-800 h4 mt-2 mb-2"><?= e($p['titre_prestation']) ?></h2>
-                <p class="text-muted small"><?= e(mb_strimwidth($p['description_prestation'] ?? '', 0, 160, "...")) ?></p>
-                <div class="d-flex gap-3 small fw-600 mt-2">
-                    <span><i class="bi bi-person me-1"></i><?= e($p['prenom_utilisateur']) ?></span>
-                    <span><i class="bi bi-geo-alt me-1"></i><?= e($p['nom_ville'] ?? 'Côte d\'Ivoire') ?></span>
-                    <?php if (!empty($p['nb_avis'])): ?>
-                        <span class="text-warning"><i class="bi bi-star-fill me-1"></i><?= e($p['note_moy']) ?>/5 <span class="text-muted">(<?= (int)$p['nb_avis'] ?> avis)</span></span>
-                    <?php endif; ?>
-                    <?php if ($role === 'prestataire' && empty($p['est_active'])): ?>
-                        <span class="badge bg-secondary-subtle text-secondary-emphasis">Désactivée</span>
-                    <?php endif; ?>
-                </div>
-            </div>
-            
-            <div class="text-md-end mt-4 mt-md-0 border-start ps-md-4" style="min-width: 200px;">
-                <?php if ($p['prix_prestation'] !== null && (float)$p['prix_prestation'] > 0): ?>
-                    <div class="price-display mb-3"><?= formatMontant($p['prix_prestation']) ?> <span class="small text-muted">FCFA</span></div>
-                <?php else: ?>
-                    <div class="price-display mb-3 fs-6 text-muted">Prix sur devis</div>
-                <?php endif; ?>
-
-                <?php if ($role === 'client'): ?>
-                    <?php if ((float)$p['prix_prestation'] > 0): ?>
-                        <form action="<?= APP_URL ?>/actions/send_request.php" method="POST"
-                              data-titre="<?= e($p['titre_prestation']) ?>"
-                              onsubmit="return confirm('Confirmer la commande de : ' + this.dataset.titre + ' ?')">
-                            <?= csrfField() ?>
-                            <input type="hidden" name="prestation_id" value="<?= (int)$p['id_prestation'] ?>">
-                            <button type="submit" class="btn-action w-100">Commander</button>
-                        </form>
-                    <?php endif; ?>
-                <?php elseif ($role === 'prestataire'): ?>
-                    <a href="<?= APP_URL ?>/pages/edit_prestation.php?id=<?= (int)$p['id_prestation'] ?>" class="btn btn-outline-dark w-100 rounded-3">Gérer</a>
-                <?php endif; ?>
-            </div>
-        </div>
+    <nav class="sv-chips" aria-label="Filtrer par catégorie">
+        <a class="sv-chip <?= $catId === 0 ? 'is-active' : '' ?>" href="?<?= http_build_query(array_filter(['q' => $search])) ?>" <?= $catId === 0 ? 'aria-current="true"' : '' ?>>Toutes</a>
+        <?php foreach ($categories as $c): $on = $catId === (int)$c['id_categorie']; ?>
+            <a class="sv-chip <?= $on ? 'is-active' : '' ?>" href="?<?= http_build_query(array_filter(['q' => $search, 'categorie' => (int)$c['id_categorie']])) ?>" <?= $on ? 'aria-current="true"' : '' ?>>
+                <i class="bi <?= e($c['icone_categorie'] ?: 'bi-tag') ?>" aria-hidden="true"></i> <?= e($c['nom_categorie']) ?>
+            </a>
         <?php endforeach; ?>
+    </nav>
 
-        <?php if (empty($prestations)): ?>
-            <div class="text-center text-muted py-5">
-                <i class="bi bi-search fs-1 d-block mb-2"></i>
-                <?= $role === 'prestataire' ? 'Vous n\'avez encore publié aucune prestation.' : 'Aucune prestation ne correspond à votre recherche.' ?>
+    <?php if ($prestations): ?>
+    <div class="sv-grid">
+        <?php foreach ($prestations as $p): $prix = (float)($p['prix_prestation'] ?? 0); ?>
+        <article class="sv-card">
+            <div class="sv-card-top">
+                <span class="sv-ico" aria-hidden="true"><i class="bi <?= e($p['icone_categorie'] ?: 'bi-tag') ?>"></i></span>
+                <div class="sv-cat"><?= e($p['nom_categorie']) ?><small><?= e($p['nom_service']) ?></small></div>
+                <?php if ($role === 'prestataire' && empty($p['est_active'])): ?>
+                    <span class="badge bg-secondary-subtle text-secondary-emphasis sv-off">Désactivée</span>
+                <?php endif; ?>
             </div>
-        <?php endif; ?>
+
+            <h2><?= e($p['titre_prestation']) ?></h2>
+            <?php if (!empty($p['description_prestation'])): ?>
+                <p class="sv-desc"><?= e(mb_strimwidth($p['description_prestation'], 0, 140, '…')) ?></p>
+            <?php endif; ?>
+
+            <div class="sv-who">
+                <?php if ($role !== 'prestataire'): ?>
+                    <span class="d-inline-flex align-items-center gap-2">
+                        <span class="sv-av" aria-hidden="true"><?= e(mb_strtoupper(mb_substr((string)$p['prenom_utilisateur'], 0, 1))) ?></span>
+                        <?= e($p['prenom_utilisateur']) ?>
+                    </span>
+                    <span><i class="bi bi-geo-alt me-1" aria-hidden="true"></i><?= e($p['nom_quartier'] ?? $p['nom_ville'] ?? 'Côte d\'Ivoire') ?></span>
+                <?php endif; ?>
+                <?php if (!empty($p['nb_avis'])): ?>
+                    <span class="sv-rate"><i class="bi bi-star-fill me-1" aria-hidden="true"></i><?= e($p['note_moy']) ?>/5 <span>(<?= (int)$p['nb_avis'] ?> avis)</span></span>
+                <?php elseif ($role !== 'prestataire'): ?>
+                    <span class="text-muted fw-500">Nouveau</span>
+                <?php endif; ?>
+            </div>
+
+            <div class="sv-foot">
+                <?php if ($prix > 0): ?>
+                    <div class="sv-price"><?= formatMontant($prix) ?> <small>FCFA</small></div>
+                <?php else: ?>
+                    <div class="sv-price is-quote">Prix sur devis</div>
+                <?php endif; ?>
+
+                <?php if ($role === 'client' && $prix > 0): ?>
+                    <form action="<?= APP_URL ?>/actions/send_request.php" method="POST"
+                          data-titre="<?= e($p['titre_prestation']) ?>"
+                          onsubmit="return confirm('Commander : ' + this.dataset.titre + ' ?')">
+                        <?= csrfField() ?>
+                        <input type="hidden" name="prestation_id" value="<?= (int)$p['id_prestation'] ?>">
+                        <button type="submit" class="btn btn-primary">Commander</button>
+                    </form>
+                <?php elseif ($role === 'prestataire'): ?>
+                    <a href="<?= APP_URL ?>/pages/edit_prestation.php?id=<?= (int)$p['id_prestation'] ?>" class="btn btn-outline-primary">Modifier</a>
+                <?php endif; ?>
+            </div>
+        </article>
+        <?php endforeach; ?>
     </div>
-</div>
+    <?php else: ?>
+        <div class="sv-empty">
+            <i class="bi bi-search" aria-hidden="true"></i>
+            <?php if ($role === 'prestataire'): ?>
+                <p class="mb-3">Vous n'avez encore publié aucune prestation.</p>
+                <?php if (!empty($user['est_valide'])): ?><a href="<?= APP_URL ?>/pages/create_prestation.php" class="btn btn-primary">Publier ma première prestation</a><?php endif; ?>
+            <?php else: ?>
+                <p class="mb-3">Aucune prestation ne correspond à votre recherche.</p>
+                <a href="<?= APP_URL ?>/pages/services.php" class="btn btn-outline-primary">Voir toutes les prestations</a>
+            <?php endif; ?>
+        </div>
+    <?php endif; ?>
+</main>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>

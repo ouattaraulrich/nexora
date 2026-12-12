@@ -15,6 +15,13 @@
     --nx-primary-soft: #eef2ff;
     --nx-primary-border: #c7d2fe;
 
+    /* Nuit (fonds sombres), papier (fond clair), orange et vert ivoiriens */
+    --nx-night: #16133a;
+    --nx-paper: #f6f7fb;
+    --nx-orange: #f77f00;
+    --nx-orange-ink: #b45309;
+    --nx-green: #009e60;
+
     /* Gris ardoise */
     --nx-ink: #0f172a;
     --nx-text: #1e293b;
@@ -39,6 +46,20 @@
     --nx-ring: 0 0 0 0.25rem rgba(var(--nx-primary-rgb), 0.25);
 
     --nx-font: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    /* Titres : Archivo élargi, façon enseigne peinte */
+    --nx-display: 'Archivo', 'Plus Jakarta Sans', system-ui, sans-serif;
+
+    /* Anciens noms de variables encore utilisés par certaines pages */
+    --primary: var(--nx-night);
+    --accent: var(--nx-primary);
+    --accent-hover: var(--nx-primary-dark);
+    --accent-soft: var(--nx-primary-soft);
+    --gray-50: var(--nx-bg);
+    --gray-100: var(--nx-surface-2);
+    --gray-200: var(--nx-border);
+    --shadow-sm: var(--nx-shadow-sm);
+    --shadow: var(--nx-shadow);
+    --transition: all .2s ease;
 
     /* --- Bootstrap : un seul « primary », l'indigo Nexora --- */
     --bs-primary: var(--nx-primary);
@@ -79,9 +100,15 @@ h1, h2, h3, h4, h5, h6,
     letter-spacing: -0.02em;
     /* pas de couleur imposée : les titres héritent (texte blanc sur fond sombre) */
 }
-.display-1, .display-2, .display-3, .display-4, .display-5, .display-6 {
+/* Les grands titres portent l'identité : Archivo élargi */
+h1, .h1,
+.display-1, .display-2, .display-3, .display-4, .display-5, .display-6,
+.page-title, .nx-display {
+    font-family: var(--nx-display);
+    font-stretch: 115%;
     font-weight: 800;
     letter-spacing: -0.03em;
+    line-height: 1.05;
 }
 
 .text-muted { color: var(--nx-muted) !important; }
@@ -232,13 +259,15 @@ h1, h2, h3, h4, h5, h6,
     display: flex;
     flex-direction: column;
     padding: 1.75rem 1.25rem;
-    background: var(--nx-ink);
+    background: var(--nx-night);
     color: #fff;
     z-index: 1030;
     overflow-y: auto;
 }
 .nx-admin-brand {
     display: block;
+    font-family: var(--nx-display);
+    font-stretch: 115%;
     font-size: 1.35rem;
     font-weight: 800;
     letter-spacing: -0.02em;
@@ -297,7 +326,7 @@ h1, h2, h3, h4, h5, h6,
         top: 0;
         z-index: 1030;
         padding: 0.75rem 1rem;
-        background: var(--nx-ink);
+        background: var(--nx-night);
         overflow-x: auto;
         scrollbar-width: none;
     }
@@ -457,3 +486,55 @@ body:has(.glass-dock-wrapper) { padding-bottom: 110px; }
     .dock-avatar { width: 32px; height: 32px; border-radius: 10px; font-size: 0.8rem; }
     .dock-separator { margin: 0 2px; }
 }
+
+/* --- 8. Barre du haut de l'espace connecté (includes/navbar.php) -------- */
+.nx-topbar {
+    position: sticky; top: 0; z-index: 1035;
+    background: rgba(255, 255, 255, .82);
+    backdrop-filter: blur(14px) saturate(160%);
+    -webkit-backdrop-filter: blur(14px) saturate(160%);
+    border-bottom: 1px solid var(--nx-border);
+}
+.nx-topbar-inner { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+.nx-brand {
+    display: inline-flex; align-items: center; gap: .55rem;
+    font-family: var(--nx-display); font-stretch: 115%;
+    font-weight: 800; font-size: 1.25rem; letter-spacing: -.02em;
+    color: var(--nx-night); text-decoration: none;
+}
+.nx-brand:hover { color: var(--nx-night); }
+.nx-brand-mark {
+    display: grid; place-items: center;
+    width: 32px; height: 32px; border-radius: 10px;
+    background: var(--nx-primary); color: #fff; font-size: .95rem;
+    box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .18);
+}
+.nx-topbar-right { display: flex; align-items: center; gap: .6rem; }
+.nx-balance {
+    display: inline-flex; align-items: center; gap: .45rem;
+    padding: .45rem .9rem; border-radius: 999px;
+    background: var(--nx-primary-soft); color: var(--nx-primary-dark);
+    font-size: .9rem; text-decoration: none;
+    border: 1px solid transparent;
+    transition: border-color .15s ease, background-color .15s ease;
+}
+.nx-balance strong { font-family: var(--nx-display); font-stretch: 110%; font-weight: 800; font-size: 1rem; }
+.nx-balance span { font-weight: 700; font-size: .75rem; opacity: .8; }
+.nx-balance:hover, .nx-balance.is-active { border-color: var(--nx-primary-border); background: #fff; color: var(--nx-primary-dark); }
+.nx-role {
+    padding: .45rem .8rem; border-radius: 999px;
+    background: var(--nx-surface-2); color: var(--nx-muted);
+    font-size: .8rem; font-weight: 700;
+}
+@media (max-width: 420px) { .nx-role { display: none; } }
+
+/* Halo discret en haut des pages de l'espace connecté, comme sur l'accueil */
+.nx-app-glow {
+    position: absolute; inset: 0 0 auto 0; height: 520px; z-index: -1; pointer-events: none;
+    background:
+        radial-gradient(50% 60% at 90% 0%, rgba(var(--nx-primary-rgb), .10), transparent 70%),
+        radial-gradient(30% 40% at 0% 10%, rgba(247, 127, 0, .06), transparent 70%);
+}
+
+/* --- 9. Composants communs de l'espace connecté ------------------------- */
+body:has(.nx-topbar) { background-color: var(--nx-paper) !important; }

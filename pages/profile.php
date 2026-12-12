@@ -40,7 +40,7 @@ if ($role === 'prestataire') {
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="<?= APP_URL ?>/assets/css/nexora.css">
@@ -66,8 +66,14 @@ if ($role === 'prestataire') {
             margin-top: -50px;
             padding: 0 2rem;
             display: flex;
-            align-items: flex-end;
+            align-items: flex-start;
             gap: 1.5rem;
+        }
+        /* Le nom commence sous le bandeau coloré, pour rester lisible */
+        .profile-avatar-wrapper > div:last-child { margin-top: 62px; }
+        @media (max-width: 575.98px) {
+            .profile-avatar-wrapper { flex-direction: column; gap: .75rem; padding: 0 1.25rem; }
+            .profile-avatar-wrapper > div:last-child { margin-top: 0; }
         }
 
         .avatar-huge {

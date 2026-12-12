@@ -2,7 +2,26 @@
 $user = currentUser();
 $role = currentRole();
 $current_page = basename($_SERVER['SCRIPT_NAME']);
+$solde = (float)($user['solde_portefeuille'] ?? 0);
 ?>
+
+<!-- Barre du haut : la marque et le solde, toujours visibles -->
+<div class="nx-app-glow" aria-hidden="true"></div>
+<header class="nx-topbar">
+    <div class="container nx-topbar-inner">
+        <a class="nx-brand" href="<?= APP_URL ?>/pages/dashboard.php" aria-label="<?= e(APP_NAME) ?>, mon tableau de bord">
+            <span class="nx-brand-mark" aria-hidden="true"><i class="bi bi-lightning-charge-fill"></i></span>
+            <?= e(APP_NAME) ?>
+        </a>
+        <div class="nx-topbar-right">
+            <a class="nx-balance <?= $current_page === 'wallet.php' ? 'is-active' : '' ?>" href="<?= APP_URL ?>/pages/wallet.php" aria-label="Mon portefeuille : <?= formatMontant($solde) ?> FCFA">
+                <i class="bi bi-wallet2" aria-hidden="true"></i>
+                <strong><?= formatMontant($solde) ?></strong> <span>FCFA</span>
+            </a>
+            <span class="nx-role"><?= e(ucfirst((string)$role)) ?></span>
+        </div>
+    </div>
+</header>
 
 <div class="glass-dock-wrapper">
     <nav class="glass-dock" aria-label="Navigation principale">
