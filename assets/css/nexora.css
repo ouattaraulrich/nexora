@@ -1,0 +1,459 @@
+/* ==========================================================================
+   Nexora : feuille de style commune
+   Chargée sur toutes les pages, juste après Bootstrap et Bootstrap Icons.
+   Les blocs <style> propres à chaque page viennent après et peuvent la
+   compléter. Pour changer une couleur de la marque, modifier les jetons
+   --nx-* ci-dessous.
+   ========================================================================== */
+
+/* --- 1. Jetons de design ------------------------------------------------- */
+:root {
+    /* Marque */
+    --nx-primary: #4f46e5;
+    --nx-primary-rgb: 79, 70, 229;
+    --nx-primary-dark: #4338ca;
+    --nx-primary-soft: #eef2ff;
+    --nx-primary-border: #c7d2fe;
+
+    /* Gris ardoise */
+    --nx-ink: #0f172a;
+    --nx-text: #1e293b;
+    --nx-muted: #64748b;
+    --nx-subtle: #94a3b8;
+    --nx-border: #e2e8f0;
+    --nx-surface-2: #f1f5f9;
+    --nx-bg: #f8fafc;
+    --nx-surface: #ffffff;
+
+    /* États */
+    --nx-success: #16a34a;
+    --nx-warning: #f59e0b;
+    --nx-danger: #dc2626;
+
+    /* Formes */
+    --nx-radius-sm: 10px;
+    --nx-radius: 16px;
+    --nx-radius-lg: 24px;
+    --nx-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+    --nx-shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.12);
+    --nx-ring: 0 0 0 0.25rem rgba(var(--nx-primary-rgb), 0.25);
+
+    --nx-font: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+    /* --- Bootstrap : un seul « primary », l'indigo Nexora --- */
+    --bs-primary: var(--nx-primary);
+    --bs-primary-rgb: var(--nx-primary-rgb);
+    --bs-primary-text-emphasis: #3730a3;
+    --bs-primary-bg-subtle: var(--nx-primary-soft);
+    --bs-primary-border-subtle: var(--nx-primary-border);
+    --bs-link-color: var(--nx-primary);
+    --bs-link-color-rgb: var(--nx-primary-rgb);
+    --bs-link-hover-color: var(--nx-primary-dark);
+    --bs-link-hover-color-rgb: 67, 56, 202;
+    --bs-focus-ring-color: rgba(var(--nx-primary-rgb), 0.25);
+
+    --bs-body-font-family: var(--nx-font);
+    --bs-body-color: var(--nx-text);
+    --bs-body-color-rgb: 30, 41, 59;
+    --bs-secondary-color: var(--nx-muted);
+    --bs-border-color: var(--nx-border);
+}
+
+/* --- 2. Base ------------------------------------------------------------- */
+body {
+    font-family: var(--nx-font);
+    color: var(--nx-text);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+}
+
+/* Bootstrap n'hérite pas toujours la police sur les contrôles de formulaire */
+button, input, select, textarea, .btn, .form-control, .form-select, .dropdown-menu {
+    font-family: inherit;
+}
+
+h1, h2, h3, h4, h5, h6,
+.h1, .h2, .h3, .h4, .h5, .h6 {
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    /* pas de couleur imposée : les titres héritent (texte blanc sur fond sombre) */
+}
+.display-1, .display-2, .display-3, .display-4, .display-5, .display-6 {
+    font-weight: 800;
+    letter-spacing: -0.03em;
+}
+
+.text-muted { color: var(--nx-muted) !important; }
+::selection { background: rgba(var(--nx-primary-rgb), 0.18); }
+
+/* --- 3. Graisses utilisées dans les pages mais absentes de Bootstrap ----- */
+.fw-500 { font-weight: 500 !important; }
+.fw-600 { font-weight: 600 !important; }
+.fw-700 { font-weight: 700 !important; }
+.fw-800 { font-weight: 800 !important; }
+
+/* --- 4. Accessibilité ---------------------------------------------------- */
+/* Anneau de focus visible au clavier, sur tout élément interactif */
+:focus-visible {
+    outline: 3px solid rgba(var(--nx-primary-rgb), 0.55);
+    outline-offset: 2px;
+}
+.btn:focus-visible,
+.form-control:focus-visible,
+.form-select:focus-visible,
+.form-check-input:focus-visible {
+    outline: none;
+    box-shadow: var(--nx-ring);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+    [data-aos] {
+        opacity: 1 !important;
+        transform: none !important;
+    }
+}
+
+/* AOS cache les sections tant qu'il n'a pas démarré : si le script
+   ne charge pas (réseau, bloqueur), le contenu doit rester visible.
+   AOS ajoute la classe .aos-init dès qu'il prend la main. */
+[data-aos]:not(.aos-init) {
+    opacity: 1 !important;
+    transform: none !important;
+}
+
+/* --- 5. Composants Bootstrap aux couleurs Nexora ------------------------ */
+.btn {
+    font-weight: 600;
+    border-radius: var(--nx-radius-sm);
+}
+.btn-primary {
+    --bs-btn-bg: var(--nx-primary);
+    --bs-btn-border-color: var(--nx-primary);
+    --bs-btn-hover-bg: var(--nx-primary-dark);
+    --bs-btn-hover-border-color: var(--nx-primary-dark);
+    --bs-btn-active-bg: #3730a3;
+    --bs-btn-active-border-color: #3730a3;
+    --bs-btn-disabled-bg: var(--nx-primary);
+    --bs-btn-disabled-border-color: var(--nx-primary);
+    --bs-btn-focus-shadow-rgb: var(--nx-primary-rgb);
+}
+.btn-outline-primary {
+    --bs-btn-color: var(--nx-primary);
+    --bs-btn-border-color: var(--nx-primary);
+    --bs-btn-hover-bg: var(--nx-primary);
+    --bs-btn-hover-border-color: var(--nx-primary);
+    --bs-btn-active-bg: var(--nx-primary-dark);
+    --bs-btn-active-border-color: var(--nx-primary-dark);
+    --bs-btn-disabled-color: var(--nx-primary);
+    --bs-btn-disabled-border-color: var(--nx-primary);
+    --bs-btn-focus-shadow-rgb: var(--nx-primary-rgb);
+}
+.btn-link {
+    --bs-btn-color: var(--nx-primary);
+    --bs-btn-hover-color: var(--nx-primary-dark);
+}
+
+.form-control,
+.form-select {
+    border-color: var(--nx-border);
+    color: var(--nx-text);
+}
+.form-control::placeholder { color: var(--nx-subtle); }
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--nx-primary-border);
+    box-shadow: var(--nx-ring);
+}
+.form-label { font-weight: 600; color: var(--nx-text); }
+
+.form-check-input:checked {
+    background-color: var(--nx-primary);
+    border-color: var(--nx-primary);
+}
+.form-check-input:focus {
+    border-color: var(--nx-primary-border);
+    box-shadow: var(--nx-ring);
+}
+.form-switch .form-check-input:focus:not(:checked) {
+    --bs-form-switch-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%23c7d2fe'/%3e%3c/svg%3e");
+}
+
+.nav-pills {
+    --bs-nav-pills-link-active-bg: var(--nx-primary);
+}
+.nav-link {
+    --bs-nav-link-color: var(--nx-muted);
+    --bs-nav-link-hover-color: var(--nx-primary);
+}
+
+.dropdown-menu {
+    --bs-dropdown-link-active-bg: var(--nx-primary);
+    border-color: var(--nx-border);
+    border-radius: 14px;
+    box-shadow: var(--nx-shadow);
+}
+
+.badge { font-weight: 600; letter-spacing: 0.01em; }
+
+.alert { border-radius: 14px; }
+
+.table {
+    --bs-table-color: var(--nx-text);
+    --bs-table-border-color: var(--nx-surface-2);
+}
+.table > thead th {
+    color: var(--nx-muted);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.modal-content {
+    border: 0;
+    border-radius: var(--nx-radius-lg);
+    box-shadow: var(--nx-shadow);
+}
+
+.card { --bs-card-border-color: var(--nx-border); }
+
+/* --- 6. Barre latérale de l'administration (includes/admin_nav.php) ---- */
+.nx-admin-sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: 260px;
+    display: flex;
+    flex-direction: column;
+    padding: 1.75rem 1.25rem;
+    background: var(--nx-ink);
+    color: #fff;
+    z-index: 1030;
+    overflow-y: auto;
+}
+.nx-admin-brand {
+    display: block;
+    font-size: 1.35rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: #fff;
+    text-decoration: none;
+    padding: 0 0.75rem;
+    margin-bottom: 2rem;
+}
+.nx-admin-brand span { color: #a5b4fc; }
+.nx-admin-sidebar .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: #cbd5e1;
+    font-weight: 600;
+    padding: 0.75rem 1rem;
+    border-radius: 12px;
+    margin-bottom: 0.25rem;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+.nx-admin-sidebar .nav-link i { font-size: 1.1rem; }
+.nx-admin-sidebar .nav-link:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.06);
+}
+.nx-admin-sidebar .nav-link.active {
+    color: #fff;
+    background: var(--nx-primary);
+    box-shadow: 0 8px 20px -8px rgba(var(--nx-primary-rgb), 0.7);
+}
+.nx-admin-sidebar .nx-admin-logout {
+    margin-top: auto;
+    color: #fca5a5;
+}
+.nx-admin-sidebar .nx-admin-logout:hover {
+    color: #fff;
+    background: rgba(220, 38, 38, 0.25);
+}
+
+.nx-admin-topbar { display: none; }
+
+/* Le contenu des pages admin, à droite de la barre latérale */
+.main-wrapper {
+    margin-left: 260px !important;
+    padding: 2rem 2.5rem !important;
+    min-height: 100vh;
+}
+
+@media (max-width: 991.98px) {
+    .nx-admin-sidebar { display: none; }
+    .nx-admin-topbar {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        position: sticky;
+        top: 0;
+        z-index: 1030;
+        padding: 0.75rem 1rem;
+        background: var(--nx-ink);
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+    .nx-admin-topbar::-webkit-scrollbar { display: none; }
+    .nx-admin-topbar .nx-admin-brand {
+        margin: 0 0.5rem 0 0;
+        padding: 0;
+        font-size: 1.1rem;
+        white-space: nowrap;
+    }
+    .nx-admin-topbar .nav-link {
+        color: #cbd5e1;
+        font-weight: 600;
+        padding: 0.5rem 0.75rem;
+        border-radius: 10px;
+        white-space: nowrap;
+    }
+    .nx-admin-topbar .nav-link.active {
+        color: #fff;
+        background: var(--nx-primary);
+    }
+    .nx-admin-topbar .nx-admin-logout { color: #fca5a5; margin-left: auto; }
+    .main-wrapper {
+        margin-left: 0 !important;
+        padding: 1.5rem 1rem !important;
+    }
+}
+
+/* --- 7. Dock de navigation (includes/navbar.php) ------------------------ */
+/* Le dock reste clair, quel que soit le thème du système : les pages
+   sont claires, un dock sombre y perdait son contraste. */
+.glass-dock-wrapper {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1040;
+}
+
+.glass-dock {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px;
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    border: 1px solid var(--nx-border);
+    border-radius: 24px;
+    box-shadow: 0 18px 40px -12px rgba(15, 23, 42, 0.25), var(--nx-shadow-sm);
+}
+
+.dock-item {
+    position: relative;
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 16px;
+    color: #475569;
+    font-size: 1.3rem;
+    text-decoration: none;
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+.dock-item:hover {
+    color: var(--nx-primary);
+    background: var(--nx-primary-soft);
+    transform: translateY(-3px);
+}
+.dock-item.active {
+    color: #fff;
+    background: var(--nx-primary);
+    box-shadow: 0 8px 18px -6px rgba(var(--nx-primary-rgb), 0.6);
+}
+.dock-item:focus-visible {
+    outline: 3px solid rgba(var(--nx-primary-rgb), 0.55);
+    outline-offset: 2px;
+}
+
+.dock-separator {
+    width: 1px;
+    height: 28px;
+    margin: 0 4px;
+    background: var(--nx-border);
+}
+
+.dock-avatar {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background: var(--nx-ink);
+    color: #fff;
+    font-size: 0.9rem;
+    font-weight: 800;
+}
+.user-avatar-item:hover .dock-avatar,
+.user-avatar-item[aria-expanded="true"] .dock-avatar {
+    background: var(--nx-primary);
+}
+
+/* Infobulle au survol (souris uniquement) */
+.dock-item[data-tooltip]::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: calc(100% + 12px);
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 5px 10px;
+    border-radius: 8px;
+    background: var(--nx-ink);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.15s ease;
+}
+@media (hover: hover) {
+    .dock-item[data-tooltip]:hover::after,
+    .dock-item[data-tooltip]:focus-visible::after {
+        opacity: 1;
+        visibility: visible;
+    }
+}
+
+.dock-menu {
+    min-width: 220px;
+    padding: 0.5rem;
+}
+.dock-menu .dropdown-item {
+    border-radius: 10px;
+    font-weight: 500;
+}
+.dock-menu .dropdown-item:hover {
+    background: var(--nx-primary-soft);
+    color: var(--nx-primary-dark);
+}
+.dock-menu .dropdown-item.text-danger:hover {
+    background: #fef2f2;
+    color: var(--nx-danger) !important;
+}
+.dock-menu .dropdown-header { color: var(--nx-muted); font-weight: 600; }
+
+/* Les pages avec le dock gardent de la place en bas pour ne rien masquer */
+body:has(.glass-dock-wrapper) { padding-bottom: 110px; }
+
+@media (max-width: 575.98px) {
+    .glass-dock-wrapper { bottom: 12px; }
+    .glass-dock { gap: 4px; padding: 6px; border-radius: 20px; }
+    .dock-item { width: 44px; height: 44px; font-size: 1.2rem; border-radius: 14px; }
+    .dock-avatar { width: 32px; height: 32px; border-radius: 10px; font-size: 0.8rem; }
+    .dock-separator { margin: 0 2px; }
+}

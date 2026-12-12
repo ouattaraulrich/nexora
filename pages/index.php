@@ -13,9 +13,12 @@ $user = isLoggedIn() ? currentUser() : null;
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= APP_NAME ?> - Plateforme de Prestations d'Excellence</title>
     
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="<?= APP_URL ?>/assets/css/nexora.css">
     <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
 
     <style>
@@ -308,10 +311,10 @@ $user = isLoggedIn() ? currentUser() : null;
                 <p class="lead text-muted mt-4 mb-5">
                     Que vous soyez une entreprise à la recherche de talents ou un prestataire prêt à briller, nous créons la connexion parfaite.
                 </p>
-                <div class="d-flex gap-3">
-    <a href="#explore" class="btn btn-primary btn-lg px-5 py-3 rounded-pill">Explorer les services</a>
-    <a href="<?= APP_URL ?>/pages/comment-ca-marche.php" class="btn btn-outline-dark btn-lg px-4 py-3 rounded-pill">Comment ça marche ?</a>
-</div>
+                <div class="d-flex flex-wrap gap-3">
+                    <a href="#explore" class="btn btn-primary btn-lg px-4 py-3 rounded-pill text-nowrap">Explorer les services</a>
+                    <a href="<?= APP_URL ?>/pages/comment-ca-marche.php" class="btn btn-outline-dark btn-lg px-4 py-3 rounded-pill text-nowrap">Comment ça marche ?</a>
+                </div>
                 <div class="mt-4 d-flex align-items-center gap-2">
                     <div class="d-flex -space-x-2">
                         <img src="https://i.pravatar.cc/40?img=11" class="border border-white" style="width:40px; height:40px; border-radius:50%" alt="User">
@@ -523,7 +526,7 @@ if(botInput) botInput.onkeypress = (e) => { if(e.key === 'Enter') sendMsg(); };
     </div>
 </footer>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
 <script>
     AOS.init({ duration: 800, once: true });

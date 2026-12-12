@@ -28,9 +28,12 @@ $avisListe = $stmt->fetchAll();
 <head>
     <meta charset="UTF-8">
     <title>Mes Avis — Nexora</title>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="<?= APP_URL ?>/assets/css/nexora.css">
     <style>
         body { background: #f8fafc; font-family: 'Plus Jakarta Sans', sans-serif; }
         .avis-card { background: white; border-radius: 20px; border: 1px solid #f1f5f9; padding: 1.5rem; margin-bottom: 1rem; }

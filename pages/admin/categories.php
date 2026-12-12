@@ -18,9 +18,12 @@ $offres = $db->query("SELECT p.*, s.nom_service, u.nom_utilisateur, u.prenom_uti
 <head>
     <meta charset="UTF-8">
     <title>Configuration Nexora — <?= APP_NAME ?></title>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="<?= APP_URL ?>/assets/css/nexora.css">
     <style>
         :root {
             --sidebar-bg: #1e293b;
@@ -35,12 +38,6 @@ $offres = $db->query("SELECT p.*, s.nom_service, u.nom_utilisateur, u.prenom_uti
         }
 
         /* Sidebar reste inchangée comme demandé */
-        .sidebar {
-            width: 280px; background: var(--sidebar-bg); height: 100vh;
-            position: fixed; color: white; padding: 1.5rem;
-        }
-
-        .main-wrapper { margin-left: 280px; padding: 2.5rem; }
 
         /* Style des Cartes Modernes */
         .glass-card {
@@ -100,18 +97,7 @@ $offres = $db->query("SELECT p.*, s.nom_service, u.nom_utilisateur, u.prenom_uti
 </head>
 <body>
 
-<nav class="sidebar">
-    <div class="mb-5 px-2">
-        <h4 class="fw-bold text-white"><?= APP_NAME ?></h4>
-    </div>
-    <div class="nav flex-column gap-2">
-        <a href="dashboard.php" class="nav-link text-white-50 p-3"><i class="bi bi-speedometer2 me-2"></i> Dashboard</a>
-        <a href="users.php" class="nav-link text-white-50 p-3"><i class="bi bi-people me-2"></i> Utilisateurs</a>
-        <a href="categories.php" class="nav-link text-white bg-primary rounded-3 p-3 shadow-sm"><i class="bi bi-tags me-2"></i> Catégories</a>
-        <hr class="text-white-50 mt-4">
-        <a href="<?= APP_URL ?>/actions/logout_action.php?token=<?= csrfToken() ?>" class="nav-link text-danger p-3"><i class="bi bi-box-arrow-left me-2"></i> Déconnexion</a>
-    </div>
-</nav>
+<?php $adminActive = 'categories'; require __DIR__ . '/../../includes/admin_nav.php'; ?>
 
 <div class="main-wrapper">
     <?= flashHtml() ?>
@@ -174,7 +160,7 @@ $offres = $db->query("SELECT p.*, s.nom_service, u.nom_utilisateur, u.prenom_uti
                         <div class="icon-box"><i class="bi <?= e($c['icone_categorie'] ?? 'bi-tag') ?>"></i></div>
                         <div>
                             <span class="fw-700 d-block"><?= e($c['nom_categorie']) ?></span>
-                            <span class="small text-muted"><?= $c['nb_services'] ?> services reliés</span>
+                            <span class="small text-muted"><?= (int)$c['nb_services'] ?> service<?= $c['nb_services'] > 1 ? 's reliés' : ' relié' ?></span>
                         </div>
                     </div>
                     <form action="<?= APP_URL ?>/actions/admin/manage_categorie.php" method="POST" onsubmit="return confirm('Supprimer cette catégorie ?')">

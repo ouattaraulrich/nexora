@@ -40,10 +40,13 @@ $users = $stmt->fetchAll();
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gestion Utilisateurs — <?= APP_NAME ?></title>
     
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="<?= APP_URL ?>/assets/css/nexora.css">
     
     <style>
         :root {
@@ -64,13 +67,6 @@ $users = $stmt->fetchAll();
         h1, h2, h3, h4, h5, h6, .fw-bold, .btn, .form-control, .form-select {
             font-family: var(--font-main);
         }
-
-        .sidebar {
-            width: 280px; background: var(--sidebar-bg); height: 100vh;
-            position: fixed; color: white; padding: 1.5rem;
-        }
-
-        .main-wrapper { margin-left: 280px; padding: 2rem; }
 
         .page-header { margin-bottom: 2rem; }
         .page-title { font-size: 1.75rem; font-weight: 800; color: #0f172a; margin: 0; letter-spacing: -0.025em; }
@@ -118,26 +114,7 @@ $users = $stmt->fetchAll();
 </head>
 <body>
 
-<nav class="sidebar">
-    <div class="mb-5 px-2">
-        <h4 class="fw-bold text-white"><?= APP_NAME ?> <span class="text-primary text-opacity-75">Admin</span></h4>
-    </div>
-    <div class="nav flex-column gap-2">
-        <a href="dashboard.php" class="nav-link text-white-50 p-3">
-            <i class="bi bi-speedometer2 me-2"></i> Dashboard
-        </a>
-        <a href="users.php" class="nav-link text-white bg-primary rounded-3 p-3 shadow-sm">
-            <i class="bi bi-people me-2"></i> Utilisateurs
-        </a>
-        <a href="categories.php" class="nav-link text-white-50 p-3">
-            <i class="bi bi-tags me-2"></i> Catégories
-        </a>
-        <hr class="text-white-50 mt-4">
-        <a href="<?= APP_URL ?>/actions/logout_action.php?token=<?= csrfToken() ?>" class="nav-link text-danger p-3">
-            <i class="bi bi-box-arrow-left me-2"></i> Déconnexion
-        </a>
-    </div>
-</nav>
+<?php $adminActive = 'users'; require __DIR__ . '/../../includes/admin_nav.php'; ?>
 
 <main class="main-wrapper">
     <header class="page-header">
