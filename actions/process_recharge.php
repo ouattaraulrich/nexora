@@ -1,37 +1,41 @@
 <?php
 require_once __DIR__ . '/../includes/session.php';
-require_once __DIR__ . '/../includes/db.php';
+require_once __DIR__ . '/../includes/guards.php';
 require_once __DIR__ . '/../includes/functions.php';
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['montant'])) {
-    $db = getDB();
-    $userId = $_SESSION['user_id'];
-    $montant = (float)$_POST['montant'];
+requireRole('client', 'prestataire');
+requirePost('/pages/wallet.php');
+verifyCsrf();
 
-    if ($montant <= 0) {
-        setFlash("Le montant doit être supérieur à 0.", "danger");
-        header("Location: /pages/wallet.php");
-        exit;
-    }
-
-    try {
-        $db->beginTransaction();
-
-        // 1. On recharge le solde de l'utilisateur
-        $stmt = $db->prepare("UPDATE Utilisateur SET solde_portefeuille = solde_portefeuille + ? WHERE id_utilisateur = ?");
-        $stmt->execute([$montant, $userId]);
-
-        // 2. On enregistre la trace dans l'historique
-        $stmtHist = $db->prepare("INSERT INTO Transaction (id_utilisateur, montant, type_transaction, description) VALUES (?, ?, 'rechargement', 'Rechargement de compte manuel')");
-        $stmtHist->execute([$userId, $montant]);
-
-        $db->commit();
-        setFlash("Compte rechargé avec succès de " . number_format($montant, 0, '.', ' ') . " F !", "success");
-    } catch (Exception $e) {
-        $db->rollBack();
-        setFlash("Erreur lors du rechargement.", "danger");
-    }
-
-    header("Location: /pages/wallet.php");
-    exit;
+if (!WALLET_DEMO_RECHARGE) {
+    setFlash('warning', 'La recharge en ligne n\'est pas encore disponible.');
+    redirect('/pages/wallet.php');
 }
+
+$userId    = (int)$_SESSION['user_id'];
+$montant   = filter_var($_POST['montant'] ?? null, FILTER_VALIDATE_INT);
+$operateurs = ['orange' => 'Orange Money', 'mtn' => 'MTN MoMo', 'wave' => 'Wave', 'moov' => 'Moov Money'];
+$methode   = $_POST['methode'] ?? '';
+
+if ($montant === false || $montant < MONTANT_RECHARGE_MIN || $montant > MONTANT_RECHARGE_MAX) {
+    setFlash('error', 'Le montant doit être compris entre ' . formatMontant(MONTANT_RECHARGE_MIN) . ' et ' . formatMontant(MONTANT_RECHARGE_MAX) . ' F.');
+    redirect('/pages/wallet.php');
+}
+if (!isset($operateurs[$methode])) {
+    setFlash('error', 'Choisissez un opérateur de paiement.');
+    redirect('/pages/wallet.php');
+}
+
+$db = getDB();
+try {
+    $db->beginTransaction();
+    walletMove($db, $userId, $montant, 'rechargement', 'Rechargement ' . $operateurs[$methode]);
+    $db->commit();
+    setFlash('success', 'Compte rechargé de ' . formatMontant($montant) . ' F.');
+} catch (Throwable $e) {
+    if ($db->inTransaction()) $db->rollBack();
+    error_log('[Nexora] process_recharge : ' . $e->getMessage());
+    setFlash('error', 'Le rechargement a échoué. Réessayez.');
+}
+
+redirect('/pages/wallet.php');

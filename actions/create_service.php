@@ -1,31 +1,29 @@
 <?php
 require_once __DIR__ . '/../includes/session.php';
 require_once __DIR__ . '/../includes/guards.php';
-require_once __DIR__ . '/../includes/functions.php';
-require_once __DIR__ . '/../includes/db.php';
-require_once __DIR__ . '/../config/config.php';
+require_once __DIR__ . '/../includes/prestation.php';
+
 requireRole('prestataire');
+requirePost('/pages/create_prestation.php');
 verifyCsrf();
 
-$titre       = trim($_POST['titre_prestation'] ?? '');
-$description = trim($_POST['description_prestation'] ?? '');
-$prix        = $_POST['prix_prestation'] ?? null;
-$id_service  = (int)($_POST['id_service'] ?? 0);
-$est_active  = isset($_POST['est_active']) ? 1 : 0;
-$userId      = $_SESSION['user_id'];
-
-if (!$titre || !$id_service) {
-    setFlash('error', 'Le titre et le service sont obligatoires.');
-    header('Location: ' . APP_URL . '/pages/create_prestation.php'); exit;
+if (empty(currentUser()['est_valide'])) {
+    setFlash('warning', 'Votre compte doit être validé par un administrateur avant de créer des prestations.');
+    redirect('/pages/dashboard.php');
 }
 
 $db = getDB();
-$stmt = $db->prepare("
+[$p, $erreur] = readPrestationForm($db);
+if ($erreur) {
+    setFlash('error', $erreur);
+    redirect('/pages/create_prestation.php');
+}
+
+$db->prepare("
     INSERT INTO Prestation (titre_prestation, description_prestation, prix_prestation,
                             id_service, id_utilisateur, est_active, datecrea_prestation)
     VALUES (?, ?, ?, ?, ?, ?, NOW())
-");
-$stmt->execute([$titre, $description, $prix ?: null, $id_service, $userId, $est_active]);
+")->execute([$p['titre'], $p['description'], $p['prix'], $p['id_service'], $_SESSION['user_id'], $p['est_active']]);
 
 setFlash('success', 'Prestation créée avec succès.');
-header('Location: ' . APP_URL . '/pages/services.php'); exit;
+redirect('/pages/services.php');

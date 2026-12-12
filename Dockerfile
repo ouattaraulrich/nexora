@@ -3,7 +3,7 @@ FROM php:8.2-apache
 
 # Extensions PHP nécessaires
 RUN apt-get update && apt-get install -y \
-    libpng-dev libjpeg-dev libwebp-dev libzip-dev unzip curl default-mysql-client \
+    libpng-dev libjpeg-dev libwebp-dev libzip-dev unzip curl \
     && docker-php-ext-configure gd --with-jpeg --with-webp \
     && docker-php-ext-install pdo pdo_mysql gd zip \
     && rm -rf /var/lib/apt/lists/*

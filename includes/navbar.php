@@ -20,7 +20,7 @@ $current_page = basename($_SERVER['SCRIPT_NAME']);
                 <i class="bi bi-plus-square-dotted"></i>
             </a>
         <?php else: ?>
-            <a href="<?= APP_URL ?>/pages/services.php" class="dock-item <?= ($current_page == 'catalog.php') ? 'active' : '' ?>" data-tooltip="Explorer">
+            <a href="<?= APP_URL ?>/pages/services.php" class="dock-item <?= ($current_page == 'services.php') ? 'active' : '' ?>" data-tooltip="Explorer">
                 <i class="bi bi-compass"></i>
             </a>
         <?php endif; ?>
@@ -33,11 +33,15 @@ $current_page = basename($_SERVER['SCRIPT_NAME']);
                 </div>
             </a>
             <ul class="dropdown-menu dropdown-menu-dark shadow-lg border-0 mb-3" style="border-radius: 20px; background: rgba(15, 23, 42, 0.95); backdrop-filter: blur(10px);">
-                <li><div class="dropdown-header text-dim small"><?= e($user['prenom_utilisateur']) ?> (<?= ucfirst($role) ?>)</div></li>
+                <li><div class="dropdown-header text-dim small"><?= e($user['prenom_utilisateur'] ?? '') ?> (<?= e(ucfirst((string)$role)) ?>)</div></li>
                 <li><a class="dropdown-item py-2" href="<?= APP_URL ?>/pages/profile.php"><i class="bi bi-person-circle me-2"></i> Profil</a></li>
                 <li><a class="dropdown-item py-2" href="<?= APP_URL ?>/pages/dashboard.php"><i class="bi bi-speedometer2 me-2"></i> Dashboard</a></li>
+                <li><a class="dropdown-item py-2" href="<?= APP_URL ?>/pages/wallet.php"><i class="bi bi-wallet2 me-2"></i> Portefeuille</a></li>
+                <?php if ($role === 'prestataire'): ?>
+                <li><a class="dropdown-item py-2" href="<?= APP_URL ?>/pages/mes_avis.php"><i class="bi bi-star me-2"></i> Mes avis</a></li>
+                <?php endif; ?>
                 <li><hr class="dropdown-divider border-secondary"></li>
-                <li><a class="dropdown-item py-2 text-danger" href="<?= APP_URL ?>/actions/logout_action.php"><i class="bi bi-power me-2"></i> Quitter</a></li>
+                <li><a class="dropdown-item py-2 text-danger" href="<?= APP_URL ?>/actions/logout_action.php?token=<?= csrfToken() ?>"><i class="bi bi-power me-2"></i> Quitter</a></li>
             </ul>
         </div>
     </nav>

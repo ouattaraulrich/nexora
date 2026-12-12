@@ -15,7 +15,10 @@ function getDB(): PDO {
             $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
             $pdo->setAttribute(PDO::ATTR_EMULATE_PREPARES,   false);
         } catch (PDOException $e) {
-            die("Erreur de connexion à la base de données : " . $e->getMessage());
+            // Le détail part dans les logs du serveur, jamais à l'écran
+            error_log('[Nexora] Connexion BDD impossible : ' . $e->getMessage());
+            http_response_code(503);
+            die('Service momentanément indisponible. Merci de réessayer dans quelques instants.');
         }
     }
 

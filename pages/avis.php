@@ -4,11 +4,11 @@ require_once __DIR__ . '/../includes/functions.php';
 require_once __DIR__ . '/../includes/db.php';
 require_once __DIR__ . '/../includes/guards.php';
 
-requireLogin();
+requireRole('client');
 
 $db = getDB();
-$id_commande = $_GET['id_commande'] ?? null;
-$userId = $_SESSION['user']['id_utilisateur'];
+$id_commande = (int)($_GET['id_commande'] ?? 0);
+$userId = (int)$_SESSION['user_id'];
 
 // Sécurité : Commande client terminée (Statut 2)
 $stmt = $db->prepare("
@@ -16,24 +16,22 @@ $stmt = $db->prepare("
     FROM Commande c
     JOIN cibler ci ON ci.id_commande = c.id_commande
     JOIN Prestation p ON p.id_prestation = ci.id_prestation
-    WHERE c.id_commande = ? AND c.id_utilisateur = ? AND c.statut = 2
+    WHERE c.id_commande = ? AND c.id_utilisateur = ? AND c.statut = ?
 ");
-$stmt->execute([$id_commande, $userId]);
+$stmt->execute([$id_commande, $userId, STATUT_TERMINEE]);
 $commande = $stmt->fetch();
 
 if (!$commande) {
-    setFlash("Accès refusé ou commande non terminée.", "danger");
-    header("Location: dashboard.php");
-    exit;
+    setFlash('error', 'Accès refusé ou commande non terminée.');
+    redirect('/pages/dashboard.php');
 }
 
 // Doublon
 $checkAvis = $db->prepare("SELECT id_avis FROM Avis WHERE id_commande = ?");
 $checkAvis->execute([$id_commande]);
 if ($checkAvis->fetch()) {
-    setFlash("Avis déjà enregistré.", "info");
-    header("Location: dashboard.php");
-    exit;
+    setFlash('info', 'Avis déjà enregistré.');
+    redirect('/pages/dashboard.php');
 }
 ?>
 
@@ -92,7 +90,10 @@ if ($checkAvis->fetch()) {
         <p class="text-muted small">Partagez votre expérience avec la communauté.</p>
     </div>
 
+    <?= flashHtml() ?>
+
     <form action="<?= APP_URL ?>/actions/save_avis.php" method="POST">
+        <?= csrfField() ?>
         <input type="hidden" name="id_commande" value="<?= $id_commande ?>">
 
         <div class="star-rating-box">
@@ -108,12 +109,12 @@ if ($checkAvis->fetch()) {
 
         <div class="mb-4">
             <label class="form-label fw-700 small text-uppercase ms-1">Commentaire</label>
-            <textarea name="commentaire" class="form-control form-control-custom" rows="4" placeholder="Qu'avez-vous pensé du service ?" required></textarea>
+            <textarea name="commentaire" class="form-control form-control-custom" rows="4" placeholder="Qu'avez-vous pensé du service ?" maxlength="1000" required></textarea>
         </div>
 
         <button type="submit" class="btn btn-submit mb-3">Envoyer l'avis</button>
         <div class="text-center">
-            <a href="dashboard.php" class="text-muted small text-decoration-none fw-600">Plus tard</a>
+            <a href="<?= APP_URL ?>/pages/dashboard.php" class="text-muted small text-decoration-none fw-600">Plus tard</a>
         </div>
     </form>
 </div>

@@ -8,10 +8,10 @@ require_once __DIR__ . '/../../config/config.php';
 requireAdmin();
 $db = getDB();
 
-$id_prestation = $_GET['id'] ?? null;
+$id_prestation = (int)($_GET['id'] ?? 0);
 
 if (!$id_prestation) {
-    header('Location: categories.php');
+    redirect('/pages/admin/categories.php');
     exit;
 }
 
@@ -30,7 +30,8 @@ $stmt->execute([$id_prestation]);
 $prestation = $stmt->fetch();
 
 if (!$prestation) {
-    die("Prestation introuvable.");
+    setFlash('error', 'Prestation introuvable.');
+    redirect('/pages/admin/categories.php');
 }
 ?>
 <!DOCTYPE html>
@@ -155,7 +156,7 @@ if (!$prestation) {
             <i class="bi bi-tags me-2"></i> Catégories
         </a>
         <hr class="text-white-50 mt-4">
-        <a href="<?= APP_URL ?>/actions/logout_action.php" class="nav-link text-danger p-3">
+        <a href="<?= APP_URL ?>/actions/logout_action.php?token=<?= csrfToken() ?>" class="nav-link text-danger p-3">
             <i class="bi bi-box-arrow-left me-2"></i> Déconnexion
         </a>
     </div>
@@ -232,7 +233,7 @@ if (!$prestation) {
             <div class="custom-card text-center">
                 <div class="info-label mb-4">Informations Prestataire</div>
                 <div class="avatar-circle">
-                    <?= strtoupper(substr($prestation['prenom_utilisateur'], 0, 1)) ?>
+                    <?= e(mb_strtoupper(mb_substr($prestation['prenom_utilisateur'], 0, 1))) ?>
                 </div>
                 <h4 class="fw-800 mb-1"><?= e($prestation['prenom_utilisateur']) ?> <?= e($prestation['nom_utilisateur']) ?></h4>
                 <div class="badge bg-success-subtle text-success px-3 py-2 rounded-pill mb-4" style="font-size: 0.7rem;">
@@ -250,7 +251,7 @@ if (!$prestation) {
                     </div>
                 </div>
 
-                <a href="user_details.php?id=<?= $prestation['id_utilisateur'] ?>" class="btn btn-light w-100 btn-pill mt-3">
+                <a href="<?= APP_URL ?>/pages/admin/users.php?q=<?= rawurlencode($prestation['email_utilisateur']) ?>" class="btn btn-light w-100 btn-pill mt-3">
                     Voir le profil complet
                 </a>
             </div>

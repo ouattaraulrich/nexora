@@ -154,6 +154,7 @@ if (!empty(currentRole()) && currentRole() !== 'nouveau') {
                 <h1 class="fw-800 mb-2">Heureux de vous voir, <?= e($user['prenom_utilisateur']) ?> !</h1>
                 <p class="text-muted mb-5">Sélectionnez votre profil pour personnaliser votre expérience.</p>
 
+                <?= flashHtml() ?>
                 <form action="../actions/choose_role_action.php" method="POST" id="roleForm">
                     <input type="hidden" name="csrf_token" value="<?= csrfToken() ?>">
                     

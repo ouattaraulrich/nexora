@@ -434,7 +434,7 @@ $user = isLoggedIn() ? currentUser() : null;
     </div>
 
     <div style="padding:10px; background:white; border-top:1px solid #eee; display:flex; gap:5px;">
-        <input type="text" id="botInput" class="form-control" placeholder="Posez votre question..." style="border-radius:10px;">
+        <input type="text" id="botInput" class="form-control" placeholder="Posez votre question..." maxlength="500" style="border-radius:10px;">
         <button id="sendMsgBtn" onclick="sendMsg()" style="border-radius:10px; background:#4f46e5; border:none; color:white; width:45px;">
             <i class="bi bi-send"></i>
         </button>
@@ -453,26 +453,34 @@ function toggleChat() {
 
 if(botBtn) botBtn.onclick = toggleChat;
 
+const csrfToken = <?= json_encode(csrfToken()) ?>;
+
+// Ajoute une bulle de discussion. textContent (et non innerHTML) : le texte n'est jamais interprété comme du HTML.
+function addBubble(text, fromUser) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    div.style.cssText = fromUser
+        ? 'align-self:flex-end; background:#4f46e5; color:white; padding:10px; border-radius:12px; max-width:85%; font-size:0.9rem; white-space:pre-wrap;'
+        : 'background:white; padding:10px; border-radius:12px; max-width:85%; font-size:0.9rem; border:1px solid #e2e8f0; white-space:pre-wrap;';
+    chatBody.appendChild(div);
+    chatBody.scrollTop = chatBody.scrollHeight;
+}
+
 function sendMsg() {
     const text = botInput.value.trim();
     if(!text) return;
 
-    // 1. Afficher message utilisateur
-    chatBody.innerHTML += `<div style="align-self:flex-end; background:#4f46e5; color:white; padding:10px; border-radius:12px; max-width:85%; font-size:0.9rem;">${text}</div>`;
+    addBubble(text, true);
     botInput.value = '';
-    chatBody.scrollTop = chatBody.scrollHeight;
 
-    // 2. Envoyer au PHP
-    fetch('../actions/bot_engine.php', {
+    fetch('<?= APP_URL ?>/actions/bot_engine.php', {
         method: 'POST',
-        headers: {'Content-Type': 'application/json'},
+        headers: {'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken},
         body: JSON.stringify({message: text})
     })
     .then(res => res.json())
-    .then(data => {
-        chatBody.innerHTML += `<div style="background:white; padding:10px; border-radius:12px; max-width:85%; font-size:0.9rem; border:1px solid #e2e8f0;">${data.reply}</div>`;
-        chatBody.scrollTop = chatBody.scrollHeight;
-    });
+    .then(data => addBubble(data.reply || 'Désolé, pas de réponse.', false))
+    .catch(() => addBubble('Connexion impossible. Vérifiez votre réseau et réessayez.', false));
 }
 
 // Support de la touche Entrée

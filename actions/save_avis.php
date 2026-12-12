@@ -1,36 +1,51 @@
 <?php
 require_once __DIR__ . '/../includes/session.php';
+require_once __DIR__ . '/../includes/guards.php';
 require_once __DIR__ . '/../includes/functions.php';
-require_once __DIR__ . '/../includes/db.php';
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header("Location: ../pages/dashboard.php");
-    exit;
+requireRole('client');
+requirePost();
+verifyCsrf();
+
+$db          = getDB();
+$idCommande  = (int)($_POST['id_commande'] ?? 0);
+$note        = filter_var($_POST['note'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 5]]);
+$commentaire = trim($_POST['commentaire'] ?? '');
+$userId      = (int)$_SESSION['user_id'];
+
+if ($note === false) {
+    setFlash('error', 'Choisissez une note entre 1 et 5 étoiles.');
+    redirect('/pages/avis.php?id_commande=' . $idCommande);
 }
-
-$db = getDB();
-$id_commande = $_POST['id_commande'];
-$note = (int)$_POST['note'];
-$commentaire = trim($_POST['commentaire']);
-$userId = $_SESSION['user']['id_utilisateur'];
+if (mb_strlen($commentaire) > 1000) {
+    setFlash('error', 'Le commentaire ne doit pas dépasser 1000 caractères.');
+    redirect('/pages/avis.php?id_commande=' . $idCommande);
+}
 
 try {
-    // 1. Vérifier à nouveau la légitimité (Sécurité)
-    $check = $db->prepare("SELECT id_commande FROM Commande WHERE id_commande = ? AND id_utilisateur = ? AND statut = 2");
-    $check->execute([$id_commande, $userId]);
-    
-    if ($check->fetch()) {
-        // 2. Insérer l'avis
-        $ins = $db->prepare("INSERT INTO Avis (note, commentaire, id_commande, id_utilisateur, date_avis) VALUES (?, ?, ?, ?, NOW())");
-        $ins->execute([$note, $commentaire, $id_commande, $userId]);
+    // Seul le client d'une commande terminée peut la noter, une seule fois
+    $check = $db->prepare("SELECT 1 FROM Commande WHERE id_commande = ? AND id_utilisateur = ? AND statut = ?");
+    $check->execute([$idCommande, $userId, STATUT_TERMINEE]);
 
-        setFlash("Merci ! Votre avis a été publié.", "success");
+    if ($check->fetch()) {
+        $ins = $db->prepare("
+            INSERT INTO Avis (note, commentaire, id_commande, id_utilisateur, date_avis)
+            SELECT ?, ?, ?, ?, NOW() FROM DUAL
+            WHERE NOT EXISTS (SELECT 1 FROM Avis WHERE id_commande = ?)
+        ");
+        $ins->execute([$note, $commentaire !== '' ? $commentaire : null, $idCommande, $userId, $idCommande]);
+
+        if ($ins->rowCount() > 0) {
+            setFlash('success', 'Merci ! Votre avis a été publié.');
+        } else {
+            setFlash('info', 'Vous avez déjà noté cette commande.');
+        }
     } else {
-        setFlash("Action non autorisée.", "danger");
+        setFlash('error', 'Action non autorisée.');
     }
 } catch (PDOException $e) {
-    setFlash("Erreur lors de l'enregistrement de l'avis.", "danger");
+    error_log('[Nexora] save_avis : ' . $e->getMessage());
+    setFlash('error', 'Erreur lors de l\'enregistrement de l\'avis.');
 }
 
-header("Location: ../pages/dashboard.php");
-exit;
+redirect('/pages/dashboard.php');

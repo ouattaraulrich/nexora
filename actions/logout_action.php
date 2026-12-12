@@ -1,8 +1,12 @@
 <?php
 require_once __DIR__ . '/../includes/session.php';
-require_once __DIR__ . '/../config/config.php';
+require_once __DIR__ . '/../includes/functions.php';
 
-// Destruction complète de la session
+// Le jeton empêche un site tiers de déconnecter l'utilisateur à son insu
+if (isLoggedIn() && !isValidCsrf($_POST['csrf_token'] ?? $_GET['token'] ?? null)) {
+    redirect('/pages/dashboard.php');
+}
+
 $_SESSION = [];
 if (ini_get("session.use_cookies")) {
     $p = session_get_cookie_params();
@@ -12,7 +16,5 @@ if (ini_get("session.use_cookies")) {
 }
 session_destroy();
 
-// Redirection selon la destination
 $dest = $_GET['dest'] ?? 'login';
-header('Location: ' . APP_URL  . ($dest === 'register' ? '/pages/register.php' : '/pages/login.php'));
-exit;
+redirect($dest === 'register' ? '/pages/register.php' : '/pages/login.php');

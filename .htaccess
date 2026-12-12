@@ -12,7 +12,7 @@ RewriteRule ^$ index1.php [L]
 
 # Bloquer l'accès aux dossiers système
 <IfModule mod_rewrite.c>
-    RewriteRule ^(config|database|\.git)/ - [F,L]
+    RewriteRule ^(config|database|includes|\.git)/ - [F,L]
 </IfModule>
 
 # --- Headers de sécurité ---

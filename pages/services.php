@@ -4,7 +4,7 @@ require_once __DIR__ . '/../includes/guards.php';
 require_once __DIR__ . '/../includes/functions.php';
 require_once __DIR__ . '/../includes/db.php';
 require_once __DIR__ . '/../config/config.php';
-requireLogin();
+requireRole('client', 'prestataire');
 
 $user   = currentUser();
 $role   = currentRole();
@@ -37,8 +37,8 @@ if ($role === 'prestataire') {
     $sql  = "SELECT p.*, s.nom_service, c.nom_categorie,
                     u.nom_utilisateur, u.prenom_utilisateur,
                     q.nom_quartier, v.nom_ville,
-                    ROUND(AVG(ci.evaluation),1) AS note_moy,
-                    COUNT(ci.evaluation) AS nb_avis
+                    ROUND(AVG(a.note),1) AS note_moy,
+                    COUNT(a.id_avis) AS nb_avis
              FROM Prestation p
              JOIN Service s    ON s.id_service    = p.id_service
              JOIN Categorie c  ON c.id_categorie  = s.id_categorie
@@ -46,6 +46,7 @@ if ($role === 'prestataire') {
              LEFT JOIN Quartier q ON q.id_quartier = u.id_quartier
              LEFT JOIN Ville v    ON v.id_ville    = q.id_ville
              LEFT JOIN cibler ci  ON ci.id_prestation = p.id_prestation
+             LEFT JOIN Avis a     ON a.id_commande   = ci.id_commande
              WHERE p.est_active = 1";
     $params = [];
     if ($search) { 
@@ -131,9 +132,24 @@ $prestations = $stmt->fetchAll();
 <?php include __DIR__ . '/../includes/navbar.php'; ?>
 
 <div class="container py-5">
-    <div class="mb-5 text-center text-md-start">
-        <h1 class="fw-800 display-5">Catalogue des services</h1>
-        <p class="text-muted">Trouvez l'expertise dont vous avez besoin.</p>
+    <?= flashHtml() ?>
+
+    <div class="mb-5 d-md-flex align-items-end justify-content-between text-center text-md-start">
+        <div>
+            <h1 class="fw-800 display-5"><?= $role === 'prestataire' ? 'Mes prestations' : 'Catalogue des services' ?></h1>
+            <p class="text-muted mb-0"><?= $role === 'prestataire' ? count($prestations) . ' prestation(s) publiée(s).' : 'Trouvez l\'expertise dont vous avez besoin.' ?></p>
+        </div>
+        <?php if ($role === 'prestataire'): ?>
+            <?php if (!empty($user['est_valide'])): ?>
+                <a href="<?= APP_URL ?>/pages/create_prestation.php" class="btn-action d-inline-block text-decoration-none mt-3 mt-md-0">
+                    <i class="bi bi-plus-lg me-1"></i> Nouvelle prestation
+                </a>
+            <?php else: ?>
+                <span class="badge bg-warning-subtle text-warning-emphasis rounded-pill px-3 py-2 mt-3 mt-md-0">
+                    <i class="bi bi-hourglass-split me-1"></i> Compte en attente de validation
+                </span>
+            <?php endif; ?>
+        <?php endif; ?>
     </div>
 
     <div class="filter-section shadow-sm">
@@ -166,34 +182,51 @@ $prestations = $stmt->fetchAll();
             <div class="flex-grow-1 pe-md-4">
                 <span class="cat-label"><?= e($p['nom_categorie']) ?></span>
                 <h2 class="fw-800 h4 mt-2 mb-2"><?= e($p['titre_prestation']) ?></h2>
-                <p class="text-muted small"><?= e(mb_strimwidth($p['description_prestation'], 0, 160, "...")) ?></p>
+                <p class="text-muted small"><?= e(mb_strimwidth($p['description_prestation'] ?? '', 0, 160, "...")) ?></p>
                 <div class="d-flex gap-3 small fw-600 mt-2">
                     <span><i class="bi bi-person me-1"></i><?= e($p['prenom_utilisateur']) ?></span>
-                    <span><i class="bi bi-geo-alt me-1"></i><?= e($p['nom_ville'] ?? 'Cote d\'Ivoire') ?></span>
+                    <span><i class="bi bi-geo-alt me-1"></i><?= e($p['nom_ville'] ?? 'Côte d\'Ivoire') ?></span>
+                    <?php if (!empty($p['nb_avis'])): ?>
+                        <span class="text-warning"><i class="bi bi-star-fill me-1"></i><?= e($p['note_moy']) ?>/5 <span class="text-muted">(<?= (int)$p['nb_avis'] ?> avis)</span></span>
+                    <?php endif; ?>
+                    <?php if ($role === 'prestataire' && empty($p['est_active'])): ?>
+                        <span class="badge bg-secondary-subtle text-secondary-emphasis">Désactivée</span>
+                    <?php endif; ?>
                 </div>
             </div>
             
             <div class="text-md-end mt-4 mt-md-0 border-start ps-md-4" style="min-width: 200px;">
-                <div class="price-display mb-3"><?= number_format($p['prix_prestation'], 0, ',', ' ') ?> <span class="small text-muted">FCFA</span></div>
-                
-                <?php if ($role === 'client'): ?>
-                    <button onclick="commander(<?= $p['id_prestation'] ?>, '<?= addslashes(e($p['titre_prestation'])) ?>')" class="btn-action w-100">Commander</button>
+                <?php if ($p['prix_prestation'] !== null && (float)$p['prix_prestation'] > 0): ?>
+                    <div class="price-display mb-3"><?= formatMontant($p['prix_prestation']) ?> <span class="small text-muted">FCFA</span></div>
                 <?php else: ?>
-                    <a href="edit_prestation.php?id=<?= $p['id_prestation'] ?>" class="btn btn-outline-dark w-100 rounded-3">Gérer</a>
+                    <div class="price-display mb-3 fs-6 text-muted">Prix sur devis</div>
+                <?php endif; ?>
+
+                <?php if ($role === 'client'): ?>
+                    <?php if ((float)$p['prix_prestation'] > 0): ?>
+                        <form action="<?= APP_URL ?>/actions/send_request.php" method="POST"
+                              data-titre="<?= e($p['titre_prestation']) ?>"
+                              onsubmit="return confirm('Confirmer la commande de : ' + this.dataset.titre + ' ?')">
+                            <?= csrfField() ?>
+                            <input type="hidden" name="prestation_id" value="<?= (int)$p['id_prestation'] ?>">
+                            <button type="submit" class="btn-action w-100">Commander</button>
+                        </form>
+                    <?php endif; ?>
+                <?php elseif ($role === 'prestataire'): ?>
+                    <a href="<?= APP_URL ?>/pages/edit_prestation.php?id=<?= (int)$p['id_prestation'] ?>" class="btn btn-outline-dark w-100 rounded-3">Gérer</a>
                 <?php endif; ?>
             </div>
         </div>
         <?php endforeach; ?>
+
+        <?php if (empty($prestations)): ?>
+            <div class="text-center text-muted py-5">
+                <i class="bi bi-search fs-1 d-block mb-2"></i>
+                <?= $role === 'prestataire' ? 'Vous n\'avez encore publié aucune prestation.' : 'Aucune prestation ne correspond à votre recherche.' ?>
+            </div>
+        <?php endif; ?>
     </div>
 </div>
-
-<script>
-function commander(id, titre) {
-    if(confirm("Confirmer la commande de : " + titre + " ?")) {
-        window.location.href = "<?= APP_URL ?>/actions/create_order.php?id_prestation=" + id;
-    }
-}
-</script>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>

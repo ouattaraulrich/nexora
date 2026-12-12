@@ -4,9 +4,9 @@ require_once __DIR__ . '/../includes/db.php';
 require_once __DIR__ . '/../includes/functions.php';
 require_once __DIR__ . '/../includes/guards.php';
 
-requireLogin();
+requireRole('prestataire');
 $db = getDB();
-$userId = $_SESSION['user']['id_utilisateur'];
+$userId = (int)$_SESSION['user_id'];
 
 // Récupérer tous les avis destinés à ce prestataire
 $query = "SELECT a.*, c.date_commande, p.titre_prestation, u.nom_utilisateur, u.prenom_utilisateur

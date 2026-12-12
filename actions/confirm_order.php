@@ -1,47 +1,35 @@
 <?php
 require_once __DIR__ . '/../includes/session.php';
-require_once __DIR__ . '/../includes/functions.php';
-require_once __DIR__ . '/../includes/db.php';
 require_once __DIR__ . '/../includes/guards.php';
+require_once __DIR__ . '/../includes/functions.php';
 
-// Sécurité : Seul un prestataire connecté peut confirmer une commande
-requireLogin();
-if (currentRole() !== 'prestataire') {
-    setFlash("Accès refusé.", "danger");
-    header("Location: ../pages/dashboard.php");
-    exit;
-}
+// Seul le prestataire concerné peut accepter une commande, et seulement une fois payée
+requireRole('prestataire');
+requirePost();
+verifyCsrf();
 
-$db = getDB();
-$id_commande = $_POST['id_commande'] ?? null;
-$id_prestataire = $_SESSION['user']['id_utilisateur'];
+$db            = getDB();
+$idCommande    = (int)($_POST['id_commande'] ?? 0);
+$idPrestataire = (int)$_SESSION['user_id'];
 
-if ($id_commande) {
-    try {
-        // Sécurité supplémentaire : On vérifie que la commande appartient bien à une prestation de CE prestataire
-        $check = $db->prepare("
-            SELECT c.id_commande 
-            FROM Commande c
-            JOIN cibler ci ON ci.id_commande = c.id_commande
-            JOIN Prestation p ON p.id_prestation = ci.id_prestation
-            WHERE c.id_commande = ? AND p.id_utilisateur = ? AND c.statut = 0
-        ");
-        $check->execute([$id_commande, $id_prestataire]);
-        
-        if ($check->fetch()) {
-            // Mise à jour du statut à 1 (Confirmé)
-            $update = $db->prepare("UPDATE Commande SET statut = 1 WHERE id_commande = ?");
-            $update->execute([$id_commande]);
+try {
+    $stmt = $db->prepare("
+        UPDATE Commande c
+        JOIN cibler ci    ON ci.id_commande  = c.id_commande
+        JOIN Prestation p ON p.id_prestation = ci.id_prestation
+        SET c.statut = ?
+        WHERE c.id_commande = ? AND p.id_utilisateur = ? AND c.statut = ? AND c.paiement_securise = 1
+    ");
+    $stmt->execute([STATUT_EN_COURS, $idCommande, $idPrestataire, STATUT_EN_ATTENTE]);
 
-            setFlash("La commande a été confirmée avec succès !", "success");
-        } else {
-            setFlash("Action impossible ou commande déjà traitée.", "warning");
-        }
-    } catch (PDOException $e) {
-        setFlash("Erreur lors de la confirmation : " . $e->getMessage(), "danger");
+    if ($stmt->rowCount() > 0) {
+        setFlash('success', 'Commande acceptée. Vous pouvez commencer la mission.');
+    } else {
+        setFlash('warning', 'Action impossible : commande déjà traitée ou paiement non sécurisé.');
     }
+} catch (PDOException $e) {
+    error_log('[Nexora] confirm_order : ' . $e->getMessage());
+    setFlash('error', 'Erreur lors de la confirmation. Réessayez.');
 }
 
-// Redirection vers le dashboard pour voir le changement de statut
-header("Location: ../pages/dashboard.php");
-exit;
+redirect('/pages/dashboard.php');

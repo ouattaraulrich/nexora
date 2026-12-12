@@ -5,7 +5,7 @@ require_once __DIR__ . '/../includes/functions.php';
 require_once __DIR__ . '/../includes/db.php';
 require_once __DIR__ . '/../config/config.php';
 
-requireLogin();
+requireRole('client', 'prestataire');
 
 $user   = currentUser();
 $role   = currentRole(); 
@@ -75,8 +75,9 @@ $stats['terminees'] = (int)$stmtDone->fetchColumn();
  * 4. RÉCUPÉRATION DE L'HISTORIQUE RÉCENT
  */
 if ($role === 'client') {
-    $query = "SELECT c.*, p.titre_prestation, p.prix_prestation, 
+    $query = "SELECT c.*, p.titre_prestation,
                      u.nom_utilisateur AS partner_nom, u.prenom_utilisateur AS partner_prenom,
+                     u.num_utilisateur AS partner_tel,
                      av.id_avis
               FROM Commande c
               JOIN cibler ci ON ci.id_commande = c.id_commande
@@ -86,8 +87,9 @@ if ($role === 'client') {
               WHERE c.id_utilisateur = ? AND c.masquee_client = 0
               ORDER BY c.date_commande DESC LIMIT 8";
 } else {
-    $query = "SELECT c.*, p.titre_prestation, p.prix_prestation, 
-                     u.nom_utilisateur AS partner_nom, u.prenom_utilisateur AS partner_prenom
+    $query = "SELECT c.*, p.titre_prestation,
+                     u.nom_utilisateur AS partner_nom, u.prenom_utilisateur AS partner_prenom,
+                     u.num_utilisateur AS partner_tel
               FROM Commande c
               JOIN cibler ci ON ci.id_commande = c.id_commande
               JOIN Prestation p ON p.id_prestation = ci.id_prestation
@@ -171,12 +173,12 @@ $recentItems = $recent->fetchAll();
 
     <div class="text-center mb-5">
         <h1 class="fw-800" style="letter-spacing: -1.5px;">Bonjour, <?= e($prenom) ?> 👋</h1>
-        <p class="text-muted">Résumé de vos activités en tant que <span class="badge bg-primary-subtle text-primary rounded-pill px-3"><?= ucfirst($role) ?></span></p>
+        <p class="text-muted">Résumé de vos activités en tant que <span class="badge bg-primary-subtle text-primary rounded-pill px-3"><?= e(ucfirst($role)) ?></span></p>
     </div>
 
     <div class="row g-3 mb-5">
         <div class="col-12 col-md-6 col-lg-4">
-            <a href="wallet.php" class="text-decoration-none">
+            <a href="<?= APP_URL ?>/pages/wallet.php" class="text-decoration-none">
                 <div class="stat-card wallet-card">
                     <div class="stat-icon" style="background: rgba(255,255,255,0.2); color: white;">
                         <i class="bi bi-wallet2"></i>
@@ -250,64 +252,93 @@ $recentItems = $recent->fetchAll();
                             </td>
                             <td>
                                 <div class="d-flex align-items-center gap-2">
-                                    <div class="avatar-circle"><?= strtoupper(substr($r['partner_prenom'], 0, 1)) ?></div>
+                                    <div class="avatar-circle"><?= e(mb_strtoupper(mb_substr($r['partner_prenom'], 0, 1))) ?></div>
                                     <span class="fw-600 small"><?= e($r['partner_prenom'] . ' ' . $r['partner_nom']) ?></span>
                                 </div>
                             </td>
                             <td class="text-muted small"><?= date('d/m/Y', strtotime($r['date_commande'])) ?></td>
-                            <td class="fw-800 text-dark"><?= number_format($r['prix_prestation'], 0, '.', ' ') ?> F</td>
+                            <td class="fw-800 text-dark"><?= formatMontant($r['montant_total']) ?> F</td>
                             <td class="text-end pe-4">
                                 <div class="d-flex align-items-center justify-content-end gap-3">
                                     <?= statusBadge((int)$r['statut']) ?>
 
+                                    <?php
+                                        $id      = (int)$r['id_commande'];
+                                        $statut  = (int)$r['statut'];
+                                        $paye    = !empty($r['paiement_securise']);
+                                        $waTel   = preg_replace('/\D/', '', (string)$r['partner_tel']);
+                                        if (strlen($waTel) === 10) $waTel = '225' . $waTel; // numéro ivoirien local
+                                    ?>
+
+                                    <?php if (in_array($statut, [STATUT_EN_ATTENTE, STATUT_EN_COURS], true) && $waTel): ?>
+                                        <a href="https://wa.me/<?= $waTel ?>?text=<?= rawurlencode('Bonjour, je vous contacte au sujet de la commande CMD-' . $id . ' (' . $r['titre_prestation'] . ') sur ' . APP_NAME . '.') ?>"
+                                           target="_blank" rel="noopener" class="btn btn-link text-success p-0" title="Contacter sur WhatsApp">
+                                            <i class="bi bi-whatsapp"></i>
+                                        </a>
+                                    <?php endif; ?>
+
                                     <?php if ($role === 'client'): ?>
-                                        <?php if ($r['statut'] == 0 && !($r['paiement_securise'] ?? 0)): ?>
-                                            <form action="<?= APP_URL ?>/actions/process_escrow.php" method="POST">
-                                                <input type="hidden" name="id_commande" value="<?= $r['id_commande'] ?>">
-                                                <button type="submit" class="btn btn-primary btn-sm rounded-pill fw-700 px-3" style="font-size: 0.7rem;">
-                                                    <i class="bi bi-shield-lock-fill me-1"></i> Payer (Escrow)
-                                                </button>
-                                            </form>
-                                        <?php elseif ($r['statut'] == 0 && ($r['paiement_securise'] ?? 0)): ?>
-                                            <span class="badge bg-info-subtle text-info border border-info-subtle rounded-pill px-3" style="font-size: 0.7rem;">
-                                                <i class="bi bi-lock-fill me-1"></i> Fonds sécurisés
-                                            </span>
-                                        <?php elseif ($r['statut'] == 2): ?>
-                                            <div class="d-flex align-items-center gap-2">
-                                                <?php if (isset($r['id_avis']) && $r['id_avis']): ?>
-                                                    <span class="badge bg-light text-muted border rounded-pill px-3">Avis laissé</span>
-                                                <?php else: ?>
-                                                    <a href="avis.php?id_commande=<?= $r['id_commande'] ?>" class="btn btn-outline-primary btn-sm rounded-pill fw-700 px-3" style="font-size: 0.7rem;">Noter</a>
-                                                <?php endif; ?>
-                                                <form action="<?= APP_URL ?>/actions/hide_order.php" method="POST" onsubmit="return confirm('Masquer ?')">
-                                                    <input type="hidden" name="id_commande" value="<?= $r['id_commande'] ?>">
-                                                    <button type="submit" class="btn btn-link text-muted p-0"><i class="bi bi-eye-slash-fill"></i></button>
+                                        <?php if ($statut === STATUT_EN_ATTENTE): ?>
+                                            <?php if (!$paye): ?>
+                                                <form action="<?= APP_URL ?>/actions/process_escrow.php" method="POST">
+                                                    <?= csrfField() ?>
+                                                    <input type="hidden" name="id_commande" value="<?= $id ?>">
+                                                    <button type="submit" class="btn btn-primary btn-sm rounded-pill fw-700 px-3" style="font-size: 0.7rem;">
+                                                        <i class="bi bi-shield-lock-fill me-1"></i> Payer (séquestre)
+                                                    </button>
                                                 </form>
-                                            </div>
+                                            <?php else: ?>
+                                                <span class="badge bg-info-subtle text-info border border-info-subtle rounded-pill px-3" style="font-size: 0.7rem;">
+                                                    <i class="bi bi-lock-fill me-1"></i> Fonds sécurisés
+                                                </span>
+                                            <?php endif; ?>
+                                            <form action="<?= APP_URL ?>/actions/cancel_order.php" method="POST"
+                                                  onsubmit="return confirm('<?= $paye ? 'Annuler la commande ? Le montant payé vous sera remboursé.' : 'Annuler la commande ?' ?>')">
+                                                <?= csrfField() ?>
+                                                <input type="hidden" name="id_commande" value="<?= $id ?>">
+                                                <button type="submit" class="btn btn-link text-danger p-0" title="Annuler"><i class="bi bi-x-circle"></i></button>
+                                            </form>
+                                        <?php elseif ($statut === STATUT_TERMINEE): ?>
+                                            <?php if (!empty($r['id_avis'])): ?>
+                                                <span class="badge bg-light text-muted border rounded-pill px-3">Avis laissé</span>
+                                            <?php else: ?>
+                                                <a href="<?= APP_URL ?>/pages/avis.php?id_commande=<?= $id ?>" class="btn btn-outline-primary btn-sm rounded-pill fw-700 px-3" style="font-size: 0.7rem;">Noter</a>
+                                            <?php endif; ?>
                                         <?php endif; ?>
                                     <?php endif; ?>
 
                                     <?php if ($role === 'prestataire'): ?>
-                                        <?php if ($r['statut'] == 0): ?>
-                                            <?php if ($r['paiement_securise'] ?? 0): ?>
+                                        <?php if ($statut === STATUT_EN_ATTENTE): ?>
+                                            <?php if ($paye): ?>
                                                 <form action="<?= APP_URL ?>/actions/confirm_order.php" method="POST">
-                                                    <input type="hidden" name="id_commande" value="<?= $r['id_commande'] ?>">
-                                                    <button type="submit" class="btn btn-success btn-sm rounded-pill fw-700 px-3" style="font-size: 0.7rem;">Confirmer</button>
+                                                    <?= csrfField() ?>
+                                                    <input type="hidden" name="id_commande" value="<?= $id ?>">
+                                                    <button type="submit" class="btn btn-success btn-sm rounded-pill fw-700 px-3" style="font-size: 0.7rem;">Accepter</button>
                                                 </form>
                                             <?php else: ?>
                                                 <small class="text-muted" style="font-size: 0.65rem;"><i>En attente du paiement...</i></small>
                                             <?php endif; ?>
-                                        <?php elseif ($r['statut'] == 1): ?>
-                                            <form action="<?= APP_URL ?>/actions/complete_order.php" method="POST">
-                                                <input type="hidden" name="id_commande" value="<?= $r['id_commande'] ?>">
+                                            <form action="<?= APP_URL ?>/actions/cancel_order.php" method="POST"
+                                                  onsubmit="return confirm('Refuser cette demande ?<?= $paye ? ' Le client sera remboursé.' : '' ?>')">
+                                                <?= csrfField() ?>
+                                                <input type="hidden" name="id_commande" value="<?= $id ?>">
+                                                <button type="submit" class="btn btn-link text-danger p-0" title="Refuser"><i class="bi bi-x-circle"></i></button>
+                                            </form>
+                                        <?php elseif ($statut === STATUT_EN_COURS): ?>
+                                            <form action="<?= APP_URL ?>/actions/complete_order.php" method="POST" onsubmit="return confirm('Confirmer que la mission est terminée ?')">
+                                                <?= csrfField() ?>
+                                                <input type="hidden" name="id_commande" value="<?= $id ?>">
                                                 <button type="submit" class="btn btn-primary btn-sm rounded-pill fw-700 px-3" style="font-size: 0.7rem;">Terminer</button>
                                             </form>
-                                        <?php elseif ($r['statut'] == 2): ?>
-                                            <form action="<?= APP_URL ?>/actions/hide_order.php" method="POST" onsubmit="return confirm('Masquer ?')">
-                                                <input type="hidden" name="id_commande" value="<?= $r['id_commande'] ?>">
-                                                <button type="submit" class="btn btn-link text-muted p-0"><i class="bi bi-eye-slash-fill"></i></button>
-                                            </form>
                                         <?php endif; ?>
+                                    <?php endif; ?>
+
+                                    <?php if (in_array($statut, [STATUT_TERMINEE, STATUT_ANNULEE], true)): ?>
+                                        <form action="<?= APP_URL ?>/actions/hide_order.php" method="POST" onsubmit="return confirm('Masquer cette commande de votre historique ?')">
+                                            <?= csrfField() ?>
+                                            <input type="hidden" name="id_commande" value="<?= $id ?>">
+                                            <button type="submit" class="btn btn-link text-muted p-0" title="Masquer"><i class="bi bi-eye-slash-fill"></i></button>
+                                        </form>
                                     <?php endif; ?>
                                 </div>
                             </td>

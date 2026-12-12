@@ -109,11 +109,12 @@ $offres = $db->query("SELECT p.*, s.nom_service, u.nom_utilisateur, u.prenom_uti
         <a href="users.php" class="nav-link text-white-50 p-3"><i class="bi bi-people me-2"></i> Utilisateurs</a>
         <a href="categories.php" class="nav-link text-white bg-primary rounded-3 p-3 shadow-sm"><i class="bi bi-tags me-2"></i> Catégories</a>
         <hr class="text-white-50 mt-4">
-        <a href="<?= APP_URL ?>/actions/logout_action.php" class="nav-link text-danger p-3"><i class="bi bi-box-arrow-left me-2"></i> Déconnexion</a>
+        <a href="<?= APP_URL ?>/actions/logout_action.php?token=<?= csrfToken() ?>" class="nav-link text-danger p-3"><i class="bi bi-box-arrow-left me-2"></i> Déconnexion</a>
     </div>
 </nav>
 
 <div class="main-wrapper">
+    <?= flashHtml() ?>
     <div class="row mb-5">
         <div class="col-md-12">
             <h1 class="fw-800" style="letter-spacing: -1.5px;">Configuration Services</h1>
@@ -157,6 +158,7 @@ $offres = $db->query("SELECT p.*, s.nom_service, u.nom_utilisateur, u.prenom_uti
 
                 <div class="collapse mb-4" id="formCat">
                     <form action="<?= APP_URL ?>/actions/admin/manage_categorie.php" method="POST" class="p-3 bg-light rounded-4">
+                        <?= csrfField() ?>
                         <input type="hidden" name="action" value="add">
                         <div class="row g-2">
                             <div class="col-8"><input type="text" name="nom_categorie" class="form-control border-0 shadow-sm" placeholder="Ex: Maison..." required></div>
@@ -175,7 +177,8 @@ $offres = $db->query("SELECT p.*, s.nom_service, u.nom_utilisateur, u.prenom_uti
                             <span class="small text-muted"><?= $c['nb_services'] ?> services reliés</span>
                         </div>
                     </div>
-                    <form action="<?= APP_URL ?>/actions/admin/manage_categorie.php" method="POST">
+                    <form action="<?= APP_URL ?>/actions/admin/manage_categorie.php" method="POST" onsubmit="return confirm('Supprimer cette catégorie ?')">
+                        <?= csrfField() ?>
                         <input type="hidden" name="action" value="delete">
                         <input type="hidden" name="id_categorie" value="<?= $c['id_categorie'] ?>">
                         <button class="btn border-0 text-danger"><i class="bi bi-trash3"></i></button>
@@ -196,6 +199,7 @@ $offres = $db->query("SELECT p.*, s.nom_service, u.nom_utilisateur, u.prenom_uti
 
                 <div class="collapse mb-4" id="formServ">
                     <form action="<?= APP_URL ?>/actions/admin/manage_categorie.php" method="POST" class="p-3 bg-light rounded-4">
+                        <?= csrfField() ?>
                         <input type="hidden" name="action" value="add_service">
                         <select name="id_categorie" class="form-select mb-2 border-0 shadow-sm" required>
                             <option value="">Sélectionner Catégorie...</option>
@@ -217,7 +221,8 @@ $offres = $db->query("SELECT p.*, s.nom_service, u.nom_utilisateur, u.prenom_uti
                             <span class="fw-700"><?= e($sv['nom_service']) ?></span>
                             <span class="badge bg-white text-muted ms-2 border fw-600"><?= e($sv['nom_categorie']) ?></span>
                         </div>
-                        <form action="<?= APP_URL ?>/actions/admin/manage_categorie.php" method="POST">
+                        <form action="<?= APP_URL ?>/actions/admin/manage_categorie.php" method="POST" onsubmit="return confirm('Supprimer ce service ?')">
+                            <?= csrfField() ?>
                             <input type="hidden" name="action" value="delete_service">
                             <input type="hidden" name="id_service" value="<?= $sv['id_service'] ?>">
                             <button class="btn border-0 text-muted"><i class="bi bi-trash"></i></button>
@@ -250,11 +255,11 @@ $offres = $db->query("SELECT p.*, s.nom_service, u.nom_utilisateur, u.prenom_uti
                                 </td>
                                 <td>
                                     <div class="d-flex align-items-center">
-                                        <div class="bg-light rounded-circle p-2 me-2" style="width:32px; height:32px; display:flex; align-items:center; justify-content:center; font-size: 10px; font-weight:800;"><?= strtoupper(substr($o['prenom_utilisateur'], 0, 1)) ?></div>
+                                        <div class="bg-light rounded-circle p-2 me-2" style="width:32px; height:32px; display:flex; align-items:center; justify-content:center; font-size: 10px; font-weight:800;"><?= e(mb_strtoupper(mb_substr($o['prenom_utilisateur'], 0, 1))) ?></div>
                                         <span class="small fw-600"><?= e($o['prenom_utilisateur']) ?></span>
                                     </div>
                                 </td>
-                                <td><span class="fw-800"><?= number_format($o['prix_prestation'], 0, ',', ' ') ?></span> <small>CFA</small></td>
+                                <td><span class="fw-800"><?= formatMontant($o['prix_prestation']) ?></span> <small>CFA</small></td>
                                 <td class="text-end">
                                     <a href="details_prestation.php?id=<?= $o['id_prestation'] ?>" class="btn btn-light rounded-pill px-3 btn-sm fw-600 border">Voir</a>
                                 </td>

@@ -133,7 +133,7 @@ $users = $stmt->fetchAll();
             <i class="bi bi-tags me-2"></i> Catégories
         </a>
         <hr class="text-white-50 mt-4">
-        <a href="<?= APP_URL ?>/actions/logout_action.php" class="nav-link text-danger p-3">
+        <a href="<?= APP_URL ?>/actions/logout_action.php?token=<?= csrfToken() ?>" class="nav-link text-danger p-3">
             <i class="bi bi-box-arrow-left me-2"></i> Déconnexion
         </a>
     </div>
@@ -217,8 +217,9 @@ $users = $stmt->fetchAll();
                         <td class="text-end pe-4">
                             <div class="d-flex justify-content-end gap-2">
                                 <?php if ($u['est_prestataire'] && !$u['est_valide']): ?>
-                                    <form action="<?= APP_URL ?>/pages/admin/validate_provider.php" method="POST">
-                                        <input type="hidden" name="csrf_token" value="<?= csrfToken() ?>">
+                                    <form action="<?= APP_URL ?>/actions/admin/validate_provider.php" method="POST">
+                                        <?= csrfField() ?>
+                                        <input type="hidden" name="return_query" value="<?= e($_SERVER['QUERY_STRING'] ?? '') ?>">
                                         <input type="hidden" name="user_id" value="<?= $u['id_utilisateur'] ?>">
                                         <button type="submit" class="btn-action btn-validate"><i class="bi bi-check-lg"></i></button>
                                     </form>

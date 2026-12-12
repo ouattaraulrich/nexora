@@ -15,16 +15,17 @@ $loc  = getLocationData();
 $avis = [];
 if ($role === 'prestataire') {
     $stmt = $db->prepare("
-        SELECT ci.evaluation, ci.commentaire, c.date_commande,
+        SELECT a.note AS evaluation, a.commentaire, a.date_avis AS date_commande,
                u.nom_utilisateur, u.prenom_utilisateur,
                p.titre_prestation, s.nom_service
-        FROM cibler ci
-        JOIN Commande c    ON c.id_commande   = ci.id_commande
+        FROM Avis a
+        JOIN Commande c    ON c.id_commande   = a.id_commande
+        JOIN cibler ci     ON ci.id_commande  = c.id_commande
         JOIN Prestation p  ON p.id_prestation = ci.id_prestation
         JOIN Service s     ON s.id_service    = p.id_service
-        JOIN Utilisateur u ON u.id_utilisateur = c.id_utilisateur
-        WHERE p.id_utilisateur = ? AND ci.evaluation IS NOT NULL
-        ORDER BY c.date_commande DESC LIMIT 10
+        JOIN Utilisateur u ON u.id_utilisateur = a.id_utilisateur
+        WHERE p.id_utilisateur = ?
+        ORDER BY a.date_avis DESC LIMIT 10
     ");
     $stmt->execute([$user['id_utilisateur']]);
     $avis = $stmt->fetchAll();

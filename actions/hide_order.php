@@ -1,47 +1,43 @@
 <?php
 require_once __DIR__ . '/../includes/session.php';
-require_once __DIR__ . '/../includes/db.php';
+require_once __DIR__ . '/../includes/guards.php';
 require_once __DIR__ . '/../includes/functions.php';
 
-// Vérification de la session et du jeton de sécurité si nécessaire
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['id_commande'])) {
-    $db = getDB();
-    $id_commande = $_POST['id_commande'];
-    $userId = $_SESSION['user']['id_utilisateur'];
-    $role = $_SESSION['user']['role']; // On récupère le rôle stocké en session
+// Masque une commande terminée ou annulée de l'historique de l'utilisateur (sans la supprimer)
+requireRole('client', 'prestataire');
+requirePost();
+verifyCsrf();
 
-    if ($role === 'prestataire') {
-        // Le prestataire masque la commande s'il en est bien l'auteur via la prestation
+$db         = getDB();
+$idCommande = (int)($_POST['id_commande'] ?? 0);
+$userId     = (int)$_SESSION['user_id'];
+
+try {
+    if (currentRole() === 'prestataire') {
         $stmt = $db->prepare("
             UPDATE Commande c
-            JOIN cibler ci ON ci.id_commande = c.id_commande
+            JOIN cibler ci    ON ci.id_commande  = c.id_commande
             JOIN Prestation p ON p.id_prestation = ci.id_prestation
             SET c.masquee_prestataire = 1
-            WHERE c.id_commande = ? AND p.id_utilisateur = ?
+            WHERE c.id_commande = ? AND p.id_utilisateur = ? AND c.statut IN (?, ?)
         ");
-        $params = [$id_commande, $userId];
     } else {
-        // Le client masque la commande si c'est bien lui qui l'a passée
         $stmt = $db->prepare("
-            UPDATE Commande 
-            SET masquee_client = 1
-            WHERE id_commande = ? AND id_utilisateur = ?
+            UPDATE Commande c
+            SET c.masquee_client = 1
+            WHERE c.id_commande = ? AND c.id_utilisateur = ? AND c.statut IN (?, ?)
         ");
-        $params = [$id_commande, $userId];
     }
+    $stmt->execute([$idCommande, $userId, STATUT_TERMINEE, STATUT_ANNULEE]);
 
-    try {
-        if ($stmt->execute($params)) {
-            setFlash("Commande masquée de votre historique.", "info");
-        } else {
-            setFlash("Erreur lors de l'opération.", "danger");
-        }
-    } catch (PDOException $e) {
-        // En cas de colonne manquante dans la base de données
-        setFlash("Erreur technique : assurez-vous que les colonnes de masquage existent.", "danger");
+    if ($stmt->rowCount() > 0) {
+        setFlash('info', 'Commande masquée de votre historique.');
+    } else {
+        setFlash('warning', 'Seule une commande terminée ou annulée peut être masquée.');
     }
+} catch (PDOException $e) {
+    error_log('[Nexora] hide_order : ' . $e->getMessage());
+    setFlash('error', 'Erreur lors de l\'opération.');
 }
 
-// Redirection vers le tableau de bord
-header("Location: ../pages/dashboard.php");
-exit;
+redirect('/pages/dashboard.php');

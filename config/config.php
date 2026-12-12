@@ -43,6 +43,12 @@ define('APP_URL',  env('APP_URL',  'http://localhost/service-marketplace'));
 // --- API ---
 define('OPENAI_API_KEY', env('OPENAI_API_KEY', ''));
 
+// --- Portefeuille ---
+// Tant qu'aucun opérateur de paiement (Orange Money, Wave, ...) n'est branché, la recharge
+// crédite le compte sans vrai paiement : c'est un mode démo. Mettre WALLET_DEMO_RECHARGE=0
+// pour la désactiver.
+define('WALLET_DEMO_RECHARGE', filter_var(env('WALLET_DEMO_RECHARGE', '1'), FILTER_VALIDATE_BOOLEAN));
+
 // --- Upload ---
 define('UPLOAD_DIR', __DIR__ . '/../uploads/');
 define('UPLOAD_URL', APP_URL . '/uploads/');

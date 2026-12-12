@@ -4,17 +4,17 @@ require_once __DIR__ . '/../includes/guards.php';
 require_once __DIR__ . '/../includes/db.php';
 require_once __DIR__ . '/../includes/functions.php';
 
-requireLogin();
+requireRole('client', 'prestataire');
 $db = getDB();
-$userId = $_SESSION['user_id'];
+$userId = (int)$_SESSION['user_id'];
 
 // Récupération du solde
 $stmt = $db->prepare("SELECT solde_portefeuille FROM Utilisateur WHERE id_utilisateur = ?");
 $stmt->execute([$userId]);
-$solde = $stmt->fetchColumn() ?? 0;
+$solde = (float)$stmt->fetchColumn();
 
 // Récupération de l'historique
-$stmtHist = $db->prepare("SELECT * FROM Transaction WHERE id_utilisateur = ? ORDER BY date_transaction DESC");
+$stmtHist = $db->prepare("SELECT * FROM `Transaction` WHERE id_utilisateur = ? ORDER BY date_transaction DESC, id_transaction DESC LIMIT 100");
 $stmtHist->execute([$userId]);
 $transactions = $stmtHist->fetchAll();
 ?>
@@ -66,6 +66,7 @@ $transactions = $stmtHist->fetchAll();
         
         .badge-gain { background: #f0fdf4; color: #16a34a; }
         .badge-recharge { background: #eff6ff; color: #3b82f6; }
+        .badge-sequestre { background: #fff7ed; color: #ea580c; }
     </style>
 </head>
 <body>
@@ -74,10 +75,12 @@ $transactions = $stmtHist->fetchAll();
     <div class="wallet-header text-center">
         <div class="container">
             <h5 class="fw-600 opacity-75 mb-3">Mon Solde Actuel</h5>
-            <h1 class="display-2 fw-800 mb-4"><?= number_format($solde, 0, '.', ' ') ?> <small class="fs-4">F CFA</small></h1>
+            <h1 class="display-2 fw-800 mb-4"><?= formatMontant($solde) ?> <small class="fs-4">F CFA</small></h1>
+            <?php if (WALLET_DEMO_RECHARGE): ?>
             <button class="btn btn-light btn-lg rounded-pill px-5 fw-800 shadow-sm" data-bs-toggle="modal" data-bs-target="#modalRecharge">
                 <i class="bi bi-plus-lg me-2"></i>Recharger le compte
             </button>
+            <?php endif; ?>
         </div>
     </div>
 
@@ -118,13 +121,20 @@ $transactions = $stmtHist->fetchAll();
                                             <div class="fw-700"><?= e($t['description']) ?></div>
                                         </td>
                                         <td>
-                                            <span class="badge rounded-pill px-3 py-2 <?= $t['type_transaction'] == 'gain' ? 'badge-gain' : 'badge-recharge' ?>">
-                                                <i class="bi <?= $t['type_transaction'] == 'gain' ? 'bi-graph-up-arrow' : 'bi-plus-circle' ?> me-1"></i>
-                                                <?= ucfirst($t['type_transaction']) ?>
+                                            <?php
+                                                [$tCls, $tIcon, $tLabel] = match ($t['type_transaction']) {
+                                                    'gain'          => ['badge-gain',     'bi-graph-up-arrow',  'Gain'],
+                                                    'sequestre'     => ['badge-sequestre','bi-shield-lock',     'Séquestre'],
+                                                    'remboursement' => ['badge-recharge', 'bi-arrow-counterclockwise', 'Remboursement'],
+                                                    default         => ['badge-recharge', 'bi-plus-circle',     'Rechargement'],
+                                                };
+                                            ?>
+                                            <span class="badge rounded-pill px-3 py-2 <?= $tCls ?>">
+                                                <i class="bi <?= $tIcon ?> me-1"></i><?= $tLabel ?>
                                             </span>
                                         </td>
                                         <td class="text-end fw-800 fs-5 <?= $t['montant'] > 0 ? 'text-success' : 'text-danger' ?>">
-                                            <?= ($t['montant'] > 0 ? '+' : '') . number_format($t['montant'], 0, '.', ' ') ?>
+                                            <?= ($t['montant'] > 0 ? '+' : '−') . formatMontant(abs((float)$t['montant'])) ?>
                                         </td>
                                     </tr>
                                     <?php endforeach; ?>
@@ -139,7 +149,8 @@ $transactions = $stmtHist->fetchAll();
 
     <div class="modal fade" id="modalRecharge" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered">
-            <form action="../actions/process_recharge.php" method="POST" class="modal-content border-0" style="border-radius: 30px;">
+            <form action="<?= APP_URL ?>/actions/process_recharge.php" method="POST" class="modal-content border-0" style="border-radius: 30px;">
+                <?= csrfField() ?>
                 <div class="modal-body p-4">
                     <div class="text-center mb-4">
                         <div class="icon-box bg-primary-subtle text-primary rounded-circle mx-auto mb-3" style="width: 60px; height: 60px; display: flex; align-items: center; justify-content: center;">
@@ -147,6 +158,9 @@ $transactions = $stmtHist->fetchAll();
                         </div>
                         <h4 class="fw-800">Recharger via Mobile Money</h4>
                         <p class="text-muted small">Choisissez votre opérateur et le montant</p>
+                        <div class="alert alert-warning small py-2 mb-0">
+                            <i class="bi bi-cone-striped me-1"></i> Mode démo : le compte est crédité sans paiement réel.
+                        </div>
                     </div>
 
                     <div class="mb-4">
@@ -184,7 +198,8 @@ $transactions = $stmtHist->fetchAll();
                     <div class="mb-4">
                         <label class="form-label fw-700 small text-uppercase">2. Montant à recharger</label>
                         <div class="input-group">
-                            <input type="number" name="montant" class="form-control form-control-lg border-2 fw-800" placeholder="0.00" required>
+                            <input type="number" name="montant" class="form-control form-control-lg border-2 fw-800" placeholder="5000"
+                                   min="<?= MONTANT_RECHARGE_MIN ?>" max="<?= MONTANT_RECHARGE_MAX ?>" step="1" required>
                             <span class="input-group-text bg-light border-2 fw-bold">F CFA</span>
                         </div>
                     </div>

@@ -123,7 +123,7 @@ $recents = $db->query("
             <i class="bi bi-tags me-2"></i> Catégories
         </a>
         <hr class="text-white-50 mt-4">
-        <a href="<?= APP_URL ?>/actions/logout_action.php" class="nav-link text-danger p-3">
+        <a href="<?= APP_URL ?>/actions/logout_action.php?token=<?= csrfToken() ?>" class="nav-link text-danger p-3">
             <i class="bi bi-box-arrow-left me-2"></i> Déconnexion
         </a>
     </div>
