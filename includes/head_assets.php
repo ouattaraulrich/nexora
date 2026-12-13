@@ -15,3 +15,14 @@ $extraCss = $extraCss ?? [];
 <?php foreach ($extraCss as $css): ?>
     <link rel="stylesheet" href="<?= APP_URL ?>/assets/css/<?= e($css) ?>">
 <?php endforeach; ?>
+    <link rel="stylesheet" href="<?= APP_URL ?>/assets/css/motion.css">
+    <script>
+        // Animations actives seulement si l'utilisateur ne demande pas à les réduire.
+        // Filet de sécurité : si motion.js ne se charge pas, le contenu redevient visible.
+        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            var nxRoot = document.documentElement;
+            nxRoot.className += ' nx-js';
+            setTimeout(function () { if (!window.nxMotion) nxRoot.className = nxRoot.className.replace(' nx-js', ''); }, 2500);
+        }
+    </script>
+    <script src="<?= APP_URL ?>/assets/js/motion.js" defer></script>

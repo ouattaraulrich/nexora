@@ -5,7 +5,7 @@ $servicesUrl = $servicesUrl ?? APP_URL . '/pages/services.php';
 <!-- ============ PIED DE PAGE ============ -->
 <footer class="lp-footer">
     <div class="container">
-        <div class="row g-4">
+        <div class="row g-4" data-stagger>
             <div class="col-lg-5">
                 <a class="lp-logo" href="<?= APP_URL ?>/pages/index.php">
                     <span class="nx-mark" aria-hidden="true"><?= e(mb_substr(APP_NAME, 0, 1)) ?></span>

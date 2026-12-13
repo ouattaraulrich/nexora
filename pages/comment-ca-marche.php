@@ -55,13 +55,14 @@ $parcours = [
 
 <main id="contenu">
 
-<section class="lp-hero gd-hero">
+<section class="lp-hero gd-hero" data-scene>
+    <div class="lp-floor" aria-hidden="true"></div>
     <div class="lp-hero-glow" aria-hidden="true"></div>
     <div class="container">
-        <h1 class="lp-title gd-title">Comment ça marche</h1>
-        <p class="lp-lead">Que vous cherchiez un pro ou que vous en soyez un, voici chaque étape, de l'inscription au paiement.</p>
+        <h1 class="lp-title gd-title" data-split>Comment ça marche</h1>
+        <p class="lp-lead lp-enter" style="--d:400ms">Que vous cherchiez un pro ou que vous en soyez un, voici chaque étape, de l'inscription au paiement.</p>
 
-        <div class="gd-tabs" role="tablist" aria-label="Choisir un parcours">
+        <div class="gd-tabs lp-enter" style="--d:550ms" role="tablist" aria-label="Choisir un parcours">
             <?php $first = true; foreach ($parcours as $key => $p): ?>
                 <button class="gd-tab <?= $first ? 'active' : '' ?>" id="tab-<?= $key ?>" data-bs-toggle="tab" data-bs-target="#pane-<?= $key ?>"
                         type="button" role="tab" aria-controls="pane-<?= $key ?>" aria-selected="<?= $first ? 'true' : 'false' ?>">
@@ -79,7 +80,7 @@ $parcours = [
         <div class="tab-content">
             <?php $first = true; foreach ($parcours as $key => $p): ?>
                 <div class="tab-pane fade <?= $first ? 'show active' : '' ?>" id="pane-<?= $key ?>" role="tabpanel" aria-labelledby="tab-<?= $key ?>" tabindex="0">
-                    <ol class="gd-steps">
+                    <ol class="gd-steps" data-stagger>
                         <?php foreach ($p['steps'] as $i => [$icon, $title, $text]): ?>
                             <li class="gd-step">
                                 <span class="gd-num" aria-hidden="true"><?= $i + 1 ?></span>
@@ -100,7 +101,8 @@ $parcours = [
         </div>
 
         <aside class="col-lg-5">
-            <div class="gd-money">
+            <div class="gd-money" data-reveal="right">
+                <span class="nx-float gd-coin"><span class="c3d" style="--s:56px;--t:8px"></span></span>
                 <h2>Où est l'argent, à chaque étape&nbsp;?</h2>
                 <ol>
                     <li>
@@ -125,7 +127,9 @@ $parcours = [
 
 <section class="lp-section pt-0">
     <div class="container">
-        <div class="lp-final">
+        <div class="lp-final" data-reveal="zoom">
+            <span class="nx-float lp-ff1"><span class="c3d is-dark" style="--s:70px;--t:9px;--spin:7s"></span></span>
+            <span class="nx-float lp-ff3"><span class="c3d" style="--s:52px;--t:7px;--spin:5s"></span></span>
             <h2 class="lp-h2">Prêt à commencer&nbsp;?</h2>
             <p>L'inscription prend une minute.</p>
             <div class="d-flex flex-wrap justify-content-center gap-3">
@@ -145,13 +149,5 @@ $parcours = [
 <?php require __DIR__ . '/../includes/public_footer.php'; ?>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script>
-(function () {
-    const nav = document.getElementById('lpNav');
-    const onScroll = () => nav.classList.toggle('is-scrolled', window.scrollY > 8);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-})();
-</script>
 </body>
 </html>

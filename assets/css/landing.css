@@ -609,3 +609,207 @@
 .gd-money-ico.is-lock { background: var(--nx-black); color: var(--nx-green); box-shadow: 0 0 0 4px var(--nx-black), inset 0 0 0 1.5px rgba(255, 255, 255, .5); }
 .gd-money-ico.is-paid { background: var(--nx-green); color: var(--nx-black); }
 .gd-money p { margin: 0; padding-top: 1rem; border-top: 1px solid rgba(255, 255, 255, .14); font-size: .88rem; }
+
+/* ==========================================================================
+   Mouvement et 3D de l'accueil (piloté par assets/js/motion.js)
+   ========================================================================== */
+
+/* Les éléments 3D ne doivent jamais créer de défilement horizontal */
+body.lp > main { overflow-x: clip; }
+
+/* --- Hero : un sol quadrillé en perspective qui avance vers nous --------- */
+.lp-hero::before { opacity: .55; }
+.lp-floor {
+    position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
+    perspective: 520px; perspective-origin: 50% 12%;
+}
+.lp-floor::before {
+    content: ""; position: absolute; left: -60%; right: -60%; bottom: 0; height: 120%;
+    background-image:
+        linear-gradient(rgba(0, 168, 98, .7) 2px, transparent 2px),
+        linear-gradient(90deg, rgba(0, 168, 98, .35) 1.5px, transparent 1.5px);
+    background-size: 64px 64px;
+    transform: rotateX(76deg);
+    transform-origin: 50% 100%;
+    mask-image: linear-gradient(to top, #000 15%, transparent 70%);
+    -webkit-mask-image: linear-gradient(to top, #000 15%, transparent 70%);
+}
+/* Halo qui suit la souris */
+.lp-floor::after {
+    content: ""; position: absolute; inset: 0;
+    background: radial-gradient(520px circle at var(--mx, 70%) var(--my, 40%), rgba(0, 168, 98, .2), transparent 60%);
+}
+@keyframes lp-floor-run { to { background-position: 0 64px, 0 0; } }
+.nx-js .lp-floor::before { animation: lp-floor-run 1.6s linear infinite; }
+
+/* Entrées du hero, l'une après l'autre */
+.nx-js .lp-enter { animation: nx-rise 1s var(--nx-ease-out) backwards; animation-delay: var(--d, 0ms); }
+
+/* --- La scène 3D : le ticket, ses pièces et ses étiquettes --------------- */
+.lp-stage {
+    position: relative; z-index: 2;
+    perspective: 1400px;
+    max-width: 33rem; margin-left: auto;
+}
+.lp-stage-sway { transform-style: preserve-3d; }
+.lp-stage-inner {
+    position: relative;
+    transform-style: preserve-3d;
+    transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+}
+.lp-ticket { margin: 0; transform-style: preserve-3d; }
+.lp-ticket-job { transform: translateZ(24px); }
+.lp-flow { transform: translateZ(46px); transform-style: preserve-3d; }
+.lp-ticket-state { transform: translateZ(18px); }
+
+@media (min-width: 992px) {
+    /* Le décalage qui fait chevaucher la section suivante passe sur la scène */
+    .lp-ticket { margin-bottom: 0; transform: none; }
+    .lp-stage { margin-bottom: -14rem; translate: 0 4rem; }
+}
+
+@keyframes lp-stage-in {
+    from { opacity: 0; transform: perspective(1600px) rotateX(40deg) rotateY(-26deg) translate3d(0, 90px, -160px); }
+}
+@keyframes lp-sway {
+    0%, 100% { transform: rotateY(-7deg) rotateX(4deg); }
+    50%      { transform: rotateY(5deg) rotateX(-2deg); }
+}
+.nx-js .lp-stage { animation: lp-stage-in 1.5s var(--nx-ease-out) .35s backwards; }
+.nx-js .lp-stage-sway { animation: lp-sway 11s ease-in-out infinite; }
+
+/* Pièces qui flottent autour du ticket, à différentes profondeurs */
+.lp-f1 { top: -2.6rem; right: -2.2rem; transform: translateZ(120px); --bob: 5.5s; }
+.lp-f2 { bottom: -3.2rem; right: -1.2rem; transform: translateZ(-70px); --bob: 7s; --bob-delay: -2s; z-index: 0; }
+.lp-f3 { top: 44%; right: -3.4rem; transform: translateZ(80px); --bob: 4.4s; --bob-delay: -1s; }
+
+/* Étiquettes qui sortent du ticket */
+.lp-chip3d {
+    position: absolute; z-index: 3; pointer-events: none;
+    display: inline-flex; align-items: center; gap: .45rem;
+    padding: .6rem .95rem; border-radius: 999px;
+    background: #fff; color: var(--nx-black);
+    font-size: .85rem; font-weight: 600; white-space: nowrap;
+    box-shadow: 0 22px 40px -18px rgba(0, 0, 0, .6), 0 0 0 1px rgba(0, 0, 0, .06);
+}
+.lp-chip3d i { color: var(--nx-green); }
+.lp-chip-a { top: -1.3rem; left: -3rem; transform: translateZ(90px); }
+.lp-chip-b { top: 46%; left: -8rem; transform: translateZ(140px); background: var(--nx-black); color: #fff; box-shadow: 0 22px 40px -18px rgba(0, 0, 0, .6), 0 0 0 1px rgba(255, 255, 255, .15); }
+.nx-js .lp-chip3d { animation: nx-rise .9s var(--nx-ease-out) backwards, nx-bob-sm 4.2s ease-in-out 2s infinite; }
+.nx-js .lp-chip-a { animation-delay: 1.3s, 2.2s; }
+.nx-js .lp-chip-b { animation-delay: 1.55s, 3.1s; }
+
+@media (max-width: 991.98px) {
+    .lp-stage { margin: 0 auto; }
+    .lp-chip3d, .lp-f2, .lp-f3 { display: none; }
+    .lp-f1 { top: -3.4rem; right: .75rem; }
+    .lp-f1 .c3d { --s: 56px !important; }
+}
+
+/* La pièce du trajet de l'argent : une vraie pièce qui tourne */
+.lp-coin {
+    width: 32px; height: 32px; margin: -16px 0 0 -16px;
+    background: none; box-shadow: none;
+    perspective: 400px;
+}
+
+/* --- Rubans qui se croisent et défilent ---------------------------------- */
+.lp-ribbons {
+    position: relative; overflow: hidden;
+    padding: 4.5rem 0 5rem;
+    background: linear-gradient(#fff 50%, var(--nx-paper) 50%);
+    perspective: 1000px;
+}
+.lp-ribbon {
+    position: relative; width: 112%; margin-left: -6%;
+    padding: 1.05rem 0; overflow: hidden;
+    font-family: var(--nx-display); font-weight: 800;
+    font-size: clamp(1.25rem, 2.6vw, 2rem); letter-spacing: -.03em; line-height: 1;
+}
+.lp-ribbon.is-black { background: var(--nx-black); color: #fff; transform: rotate(-2.4deg) rotateX(12deg); z-index: 2; }
+.lp-ribbon.is-green { background: var(--nx-green); color: var(--nx-black); transform: rotate(1.8deg) rotateX(-10deg); margin-top: 1.8rem; }
+.lp-ribbon-track { display: flex; align-items: center; width: max-content; }
+.lp-ribbon-track > span { display: inline-flex; align-items: center; gap: .55rem; padding: 0 1.6rem; white-space: nowrap; }
+.lp-ribbon .is-star { color: var(--nx-green); padding: 0 .4rem; font-size: .8em; }
+.lp-ribbon .is-coin { perspective: 300px; padding: 0 .8rem; }
+@keyframes lp-marquee { to { transform: translateX(-50%); } }
+.nx-js .lp-ribbon-track { animation: lp-marquee 38s linear infinite; }
+.nx-js .lp-ribbon.is-green .lp-ribbon-track { animation-duration: 30s; animation-direction: reverse; }
+.nx-js .is-star i { display: inline-block; animation: c3d-spin 4s linear infinite; }
+
+/* --- Paiement : les segments se remplissent, la pièce roule -------------- */
+.lp-how-track { position: relative; }
+.lp-how-steps li::before { transform-origin: 0 50%; }
+.nx-js .lp-how-steps:not(.is-in) li::before { transform: scaleX(0); }
+.nx-js .lp-how-steps.is-in li::before { animation: nx-grow .8s var(--nx-ease-io) backwards; animation-delay: calc(var(--i, 0) * 700ms + 200ms); }
+.lp-how-coin {
+    position: absolute; z-index: 2; top: -17px; left: 0;
+    perspective: 400px; pointer-events: none;
+    opacity: 0;
+}
+@keyframes lp-roll {
+    0%   { left: 0; opacity: 0; rotate: 0deg; }
+    8%   { opacity: 1; }
+    100% { left: calc(100% - 40px); opacity: 1; rotate: 1080deg; }
+}
+.nx-js .lp-how-track:has(.lp-how-steps.is-in) .lp-how-coin { animation: lp-roll 2.6s var(--nx-ease-io) .2s forwards; }
+.lp-how-n { transition: transform .5s var(--nx-spring); }
+.lp-how-steps li:hover .lp-how-n { transform: perspective(300px) rotateY(360deg); transition-duration: .8s; }
+@media (max-width: 767.98px) { .lp-how-coin { display: none; } }
+/* Sans animation, la pièce attend déjà au bout du trajet */
+html:not(.nx-js) .lp-how-coin { opacity: 1; left: auto; right: 0; }
+
+/* --- Prestataires : la carte en relief ------------------------------------ */
+.lp-pro-wrap { position: relative; max-width: 25rem; margin-left: auto; }
+.lp-pro-card { position: relative; margin: 0; transform-style: preserve-3d; box-shadow: 0 50px 80px -40px rgba(0, 168, 98, .45); }
+.lp-pro-card.nx-glare { isolation: auto; }
+.lp-pro-id { transform: translateZ(30px); }
+.lp-pro-wallet { transform: translateZ(55px); box-shadow: 0 24px 40px -20px rgba(0, 0, 0, .6); }
+.lp-pro-feed { transform: translateZ(22px); }
+.lp-pf1 { top: -2.4rem; left: -2.6rem; z-index: 2; --bob: 6s; }
+.lp-pf2 { bottom: 2.5rem; right: -2rem; z-index: 2; --bob: 4.8s; --bob-delay: -1.5s; }
+@media (max-width: 991.98px) {
+    .lp-pro-wrap { margin: 0 auto; }
+    .lp-pf1 { left: -.5rem; }
+    .lp-pf2 { right: -.5rem; }
+}
+
+/* Index des catégories : l'icône pivote au survol */
+.lp-index-ico { transition: transform .7s var(--nx-spring), background-color .15s ease, color .15s ease; }
+.lp-index a:hover .lp-index-ico { transform: perspective(300px) rotateY(360deg); }
+
+/* FAQ : la réponse se déplie en glissant */
+.nx-js .lp-faq details[open] p { animation: nx-rise .5s var(--nx-ease-out); }
+
+/* --- Appel final : pièces noires qui flottent sur le vert ---------------- */
+.lp-final { position: relative; overflow: hidden; isolation: isolate; }
+.lp-final > :not(.nx-float) { position: relative; z-index: 2; }
+.lp-ff1 { top: 12%; left: 6%; --bob: 6.5s; }
+.lp-ff2 { bottom: 12%; left: 15%; --bob: 5s; --bob-delay: -2s; }
+.lp-ff3 { top: 16%; right: 9%; --bob: 5.8s; --bob-delay: -1s; }
+.lp-ff4 { bottom: 18%; right: 18%; --bob: 4.4s; --bob-delay: -3s; }
+@media (max-width: 767.98px) {
+    .lp-ff2, .lp-ff4 { display: none; }
+    .lp-ff1 { top: 4%; left: 4%; }
+    .lp-ff3 { top: auto; bottom: 4%; right: 4%; }
+}
+
+/* Guide : la pièce posée dans le bloc « trajet de l'argent » */
+.gd-coin { top: 1.4rem; right: 1.4rem; --bob: 5.5s; }
+.gd-money h2 { padding-right: 4rem; }
+
+/* Bouton d'aide : une onde verte qui l'entoure */
+@keyframes lp-ring {
+    0%   { box-shadow: 0 0 0 4px #fff, 0 0 0 4px rgba(0, 168, 98, .6), 0 16px 30px -10px rgba(0, 0, 0, .5); }
+    100% { box-shadow: 0 0 0 4px #fff, 0 0 0 22px rgba(0, 168, 98, 0), 0 16px 30px -10px rgba(0, 0, 0, .5); }
+}
+.nx-js .lp-bot-btn { animation: lp-ring 2.4s ease-out infinite; }
+
+/* En-tête qui se compacte et se cache au défilement */
+.lp-nav { transition: transform .35s var(--nx-ease-out), padding .2s ease, box-shadow .2s ease; }
+.lp-nav.is-hidden { transform: translateY(-110%); }
+
+@media (prefers-reduced-motion: reduce) {
+    .lp-stage-sway, .lp-ribbon-track, .lp-floor::before, .lp-bot-btn, .lp-chip3d, .is-star i { animation: none !important; }
+    .lp-nav.is-hidden { transform: none; }
+}

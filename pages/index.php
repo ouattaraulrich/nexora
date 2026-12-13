@@ -62,19 +62,20 @@ $servicesUrl = APP_URL . '/pages/services.php';
 <main id="contenu">
 
 <!-- ============ HERO : fond noir, titre sur toute la largeur ============ -->
-<section class="lp-hero">
+<section class="lp-hero" data-scene>
+    <div class="lp-floor" aria-hidden="true"></div>
     <div class="container">
-        <p class="lp-place"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i> Abidjan, Côte d'Ivoire</p>
-        <h1 class="lp-title">Le bon pro,<br>près de chez&nbsp;vous.</h1>
+        <p class="lp-place lp-enter" style="--d:0ms"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i> Abidjan, Côte d'Ivoire</p>
+        <h1 class="lp-title" data-split style="--split-delay:120ms">Le bon pro,<br>près de chez&nbsp;vous.</h1>
 
         <div class="row g-5 lp-hero-row">
             <div class="col-lg-5">
-                <p class="lp-lead">
+                <p class="lp-lead lp-enter" style="--d:650ms">
                     Coiffure, plomberie, ménage, cours particuliers… Réservez un prestataire vérifié dans votre quartier.
                     Votre argent reste bloqué jusqu'à ce que le travail soit terminé.
                 </p>
 
-                <form class="lp-search" action="<?= $servicesUrl ?>" method="GET" role="search">
+                <form class="lp-search lp-enter" style="--d:780ms" action="<?= $servicesUrl ?>" method="GET" role="search">
                     <label class="visually-hidden" for="lpQ">Ce que vous cherchez</label>
                     <i class="bi bi-search lp-search-ico" aria-hidden="true"></i>
                     <input id="lpQ" type="search" name="q" placeholder="Tresses, fuite d'eau…" autocomplete="off">
@@ -87,10 +88,10 @@ $servicesUrl = APP_URL . '/pages/services.php';
                             <?php endforeach; ?>
                         </select>
                     <?php endif; ?>
-                    <button type="submit" class="btn btn-primary">Trouver un pro</button>
+                    <button type="submit" class="btn btn-primary" data-magnetic>Trouver un pro</button>
                 </form>
 
-                <ul class="lp-proofs">
+                <ul class="lp-proofs lp-enter" style="--d:900ms">
                     <li><i class="bi bi-patch-check-fill" aria-hidden="true"></i> Prestataires validés par l'équipe</li>
                     <li><i class="bi bi-shield-lock-fill" aria-hidden="true"></i> Paiement bloqué jusqu'à la fin</li>
                     <li><i class="bi bi-whatsapp" aria-hidden="true"></i> Contact direct sur WhatsApp</li>
@@ -99,6 +100,14 @@ $servicesUrl = APP_URL . '/pages/services.php';
 
             <!-- Exemple de commande animé : le trajet de l'argent -->
             <div class="col-lg-7">
+                <div class="lp-stage">
+                <div class="lp-stage-sway">
+                <div class="lp-stage-inner" data-scene-target>
+                    <span class="nx-float lp-f1"><span class="c3d" style="--s:78px;--t:10px;--spin:6s"></span></span>
+                    <span class="nx-float lp-f2"><span class="c3d is-dark" style="--s:54px;--t:8px;--spin:4.6s"></span></span>
+                    <span class="nx-float lp-f3"><span class="c3d" style="--s:34px;--t:5px;--spin:3.4s"></span></span>
+                    <div class="lp-chip3d lp-chip-a" aria-hidden="true"><i class="bi bi-patch-check-fill"></i> Koffi, profil vérifié</div>
+                    <div class="lp-chip3d lp-chip-b" aria-hidden="true"><i class="bi bi-star-fill"></i> 4,9 sur 5, 32 avis</div>
                 <figure class="lp-ticket" id="lpTicket" data-step="0" aria-label="Exemple : le trajet de votre paiement">
                     <div class="lp-ticket-head">
                         <span class="lp-tag">Exemple de commande</span>
@@ -118,7 +127,7 @@ $servicesUrl = APP_URL . '/pages/services.php';
                         <div class="lp-flow-node lp-node-client"><span>AK</span><em>Awa, cliente</em></div>
                         <div class="lp-flow-node lp-node-escrow"><span><i class="bi bi-shield-lock-fill"></i></span><em>Séquestre <?= e(APP_NAME) ?></em></div>
                         <div class="lp-flow-node lp-node-pro"><span>KB</span><em>Koffi, plombier</em></div>
-                        <div class="lp-flow-track"><i class="lp-coin">F</i></div>
+                        <div class="lp-flow-track"><i class="lp-coin"><span class="c3d" style="--s:32px;--t:5px;--spin:1.6s"></span></i></div>
                     </div>
 
                     <p class="lp-ticket-state" aria-live="polite" id="lpState">Awa envoie sa demande à Koffi.</p>
@@ -132,6 +141,9 @@ $servicesUrl = APP_URL . '/pages/services.php';
 
                     <button type="button" class="lp-replay" id="lpReplay"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Revoir l'exemple</button>
                 </figure>
+                </div>
+                </div>
+                </div>
             </div>
         </div>
     </div>
@@ -144,11 +156,11 @@ $servicesUrl = APP_URL . '/pages/services.php';
         <div class="row g-5">
             <div class="col-lg-4">
                 <h2 class="lp-h2">Les services du quotidien</h2>
-                <p class="lp-intro">Choisissez une catégorie pour voir les offres et les prix des prestataires.</p>
-                <a class="lp-more" href="<?= $servicesUrl ?>">Voir tout le catalogue <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+                <p class="lp-intro" data-reveal>Choisissez une catégorie pour voir les offres et les prix des prestataires.</p>
+                <a class="lp-more" data-reveal style="--d:120ms" href="<?= $servicesUrl ?>">Voir tout le catalogue <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
             </div>
             <div class="col-lg-8">
-                <ul class="lp-index">
+                <ul class="lp-index" data-stagger>
                     <?php foreach ($categories as $c): $n = (int)$c['nb_offres']; ?>
                         <li>
                             <a href="<?= $servicesUrl ?>?categorie=<?= (int)$c['id_categorie'] ?>">
@@ -166,14 +178,23 @@ $servicesUrl = APP_URL . '/pages/services.php';
 </section>
 <?php endif; ?>
 
+
+<!-- ============ RUBANS : défilement continu, décoratif ============ -->
+<div class="lp-ribbons" aria-hidden="true">
+    <div class="lp-ribbon is-black"><div class="lp-ribbon-track"><span>Paiement protégé</span><span class="is-star"><i class="bi bi-asterisk"></i></span><span>Pros vérifiés</span><span class="is-star"><i class="bi bi-asterisk"></i></span><span>Abidjan</span><span class="is-star"><i class="bi bi-asterisk"></i></span><span>Contact WhatsApp</span><span class="is-star"><i class="bi bi-asterisk"></i></span><span>Paiement protégé</span><span class="is-star"><i class="bi bi-asterisk"></i></span><span>Pros vérifiés</span><span class="is-star"><i class="bi bi-asterisk"></i></span><span>Abidjan</span><span class="is-star"><i class="bi bi-asterisk"></i></span><span>Contact WhatsApp</span><span class="is-star"><i class="bi bi-asterisk"></i></span></div></div>
+    <div class="lp-ribbon is-green"><div class="lp-ribbon-track"><span><i class="bi bi-scissors"></i> Coiffure</span><span><i class="bi bi-droplet-fill"></i> Plomberie</span><span class="is-coin"><span class="c3d" style="--s:30px;--t:5px;--spin:2.6s"></span></span><span><i class="bi bi-lightning-charge-fill"></i> Électricité</span><span><i class="bi bi-stars"></i> Ménage</span><span class="is-coin"><span class="c3d is-dark" style="--s:30px;--t:5px;--spin:3s"></span></span><span><i class="bi bi-book-fill"></i> Cours particuliers</span><span><i class="bi bi-flower1"></i> Jardinage</span><span><i class="bi bi-scissors"></i> Coiffure</span><span><i class="bi bi-droplet-fill"></i> Plomberie</span><span class="is-coin"><span class="c3d" style="--s:30px;--t:5px;--spin:2.6s"></span></span><span><i class="bi bi-lightning-charge-fill"></i> Électricité</span><span><i class="bi bi-stars"></i> Ménage</span><span class="is-coin"><span class="c3d is-dark" style="--s:30px;--t:5px;--spin:3s"></span></span><span><i class="bi bi-book-fill"></i> Cours particuliers</span><span><i class="bi bi-flower1"></i> Jardinage</span></div></div>
+</div>
+
 <!-- ============ PAIEMENT SÉCURISÉ : le trajet en trois segments ============ -->
 <section class="lp-section lp-how <?= $categories ? '' : 'lp-after-hero' ?>" id="fonctionnement">
     <div class="container">
         <div class="lp-head">
             <h2 class="lp-h2">Votre argent est protégé du début à la fin</h2>
-            <p>Le prestataire sait que vous pouvez payer. Vous savez qu'il ne sera payé qu'une fois le travail fait.</p>
+            <p data-reveal>Le prestataire sait que vous pouvez payer. Vous savez qu'il ne sera payé qu'une fois le travail fait.</p>
         </div>
-        <ol class="lp-how-steps">
+        <div class="lp-how-track">
+        <span class="lp-how-coin" aria-hidden="true"><span class="c3d" style="--s:40px;--t:6px;--spin:1.2s"></span></span>
+        <ol class="lp-how-steps" data-stagger>
             <li>
                 <span class="lp-how-n">1</span>
                 <h3>Choisissez votre prestataire</h3>
@@ -190,7 +211,8 @@ $servicesUrl = APP_URL . '/pages/services.php';
                 <p>Quand la mission est terminée, la somme est versée au prestataire. Vous pouvez ensuite laisser un avis.</p>
             </li>
         </ol>
-        <p class="lp-how-more"><a class="lp-more" href="<?= APP_URL ?>/pages/comment-ca-marche.php">Voir le guide complet <i class="bi bi-arrow-right" aria-hidden="true"></i></a></p>
+        </div>
+        <p class="lp-how-more" data-reveal><a class="lp-more" href="<?= APP_URL ?>/pages/comment-ca-marche.php">Voir le guide complet <i class="bi bi-arrow-right" aria-hidden="true"></i></a></p>
     </div>
 </section>
 
@@ -200,16 +222,19 @@ $servicesUrl = APP_URL . '/pages/services.php';
         <div class="row g-5 align-items-center">
             <div class="col-lg-6">
                 <h2 class="lp-h2">Vous avez un savoir-faire&nbsp;? Trouvez des clients près de chez vous.</h2>
-                <ul class="lp-pro-list">
+                <ul class="lp-pro-list" data-stagger="left">
                     <li><i class="bi bi-check-lg" aria-hidden="true"></i> Publiez vos offres gratuitement et fixez vos prix.</li>
                     <li><i class="bi bi-check-lg" aria-hidden="true"></i> Le client paie avant que vous commenciez : l'argent vous attend.</li>
                     <li><i class="bi bi-check-lg" aria-hidden="true"></i> Votre profil est vérifié par notre équipe, un gage de confiance pour vos clients.</li>
                     <li><i class="bi bi-check-lg" aria-hidden="true"></i> Les avis de vos clients construisent votre réputation.</li>
                 </ul>
-                <a href="<?= APP_URL ?>/pages/register.php" class="btn btn-primary lp-btn-lg">Devenir prestataire</a>
+                <a href="<?= APP_URL ?>/pages/register.php" class="btn btn-primary lp-btn-lg" data-magnetic data-reveal style="--d:300ms">Devenir prestataire</a>
             </div>
             <div class="col-lg-6">
-                <div class="lp-pro-card" aria-hidden="true">
+                <div class="lp-pro-wrap" data-reveal="right">
+                <span class="nx-float lp-pf1"><span class="c3d" style="--s:64px;--t:9px"></span></span>
+                <span class="nx-float lp-pf2"><span class="c3d" style="--s:38px;--t:6px;--spin:3.8s"></span></span>
+                <div class="lp-pro-card" aria-hidden="true" data-tilt="9">
                     <div class="lp-pro-id">
                         <span class="lp-pro-av">KB</span>
                         <div>
@@ -220,13 +245,14 @@ $servicesUrl = APP_URL . '/pages/services.php';
                     </div>
                     <div class="lp-pro-wallet">
                         <span>Portefeuille</span>
-                        <strong>47&nbsp;500 <small>FCFA</small></strong>
+                        <strong data-count>47 500 <small>FCFA</small></strong>
                     </div>
-                    <ul class="lp-pro-feed">
+                    <ul class="lp-pro-feed" data-stagger="left" style="--d:500ms">
                         <li><span class="in">+15 000</span> Paiement reçu, CMD-1042</li>
                         <li><span class="in">+8 000</span> Paiement reçu, CMD-1031</li>
                         <li><span class="wait">12 000</span> Bloqué, en cours chez Mariam</li>
                     </ul>
+                </div>
                 </div>
             </div>
         </div>
@@ -239,9 +265,9 @@ $servicesUrl = APP_URL . '/pages/services.php';
     <div class="container">
         <div class="lp-head">
             <h2 class="lp-h2">Ce que disent les clients</h2>
-            <p>Avis laissés après des missions terminées sur <?= e(APP_NAME) ?>.</p>
+            <p data-reveal>Avis laissés après des missions terminées sur <?= e(APP_NAME) ?>.</p>
         </div>
-        <div class="row g-4">
+        <div class="row g-4" data-stagger="flip">
             <?php foreach ($avis as $a): ?>
                 <div class="col-md-4">
                     <blockquote class="lp-quote">
@@ -264,10 +290,10 @@ $servicesUrl = APP_URL . '/pages/services.php';
         <div class="row g-5">
             <div class="col-lg-4">
                 <h2 class="lp-h2">Vos questions</h2>
-                <p class="lp-intro">Une autre question ? Le bouton d'aide en bas à droite vous répond tout de suite.</p>
+                <p class="lp-intro" data-reveal>Une autre question ? Le bouton d'aide en bas à droite vous répond tout de suite.</p>
             </div>
             <div class="col-lg-8">
-                <div class="lp-faq">
+                <div class="lp-faq" data-stagger>
                     <details open>
                         <summary>Comment fonctionne le paiement sécurisé&nbsp;?</summary>
                         <p>Quand vous payez une commande, le montant est retiré de votre portefeuille et mis de côté. Le prestataire le reçoit seulement lorsque la mission est terminée.</p>
@@ -297,15 +323,19 @@ $servicesUrl = APP_URL . '/pages/services.php';
 <!-- ============ APPEL FINAL : bande verte ============ -->
 <section class="lp-section pt-0">
     <div class="container">
-        <div class="lp-final">
+        <div class="lp-final" data-reveal="zoom">
+            <span class="nx-float lp-ff1"><span class="c3d is-dark" style="--s:70px;--t:9px;--spin:7s"></span></span>
+            <span class="nx-float lp-ff2"><span class="c3d is-dark" style="--s:44px;--t:6px;--spin:4s"></span></span>
+            <span class="nx-float lp-ff3"><span class="c3d" style="--s:52px;--t:7px;--spin:5s"></span></span>
+            <span class="nx-float lp-ff4"><span class="c3d is-dark" style="--s:30px;--t:5px;--spin:3s"></span></span>
             <h2 class="lp-h2">Un service à faire faire&nbsp;?</h2>
             <p>Inscription gratuite. Vous ne payez que les prestations que vous réservez.</p>
             <div class="d-flex flex-wrap justify-content-center gap-2">
                 <?php if ($user): ?>
-                    <a href="<?= $servicesUrl ?>" class="btn lp-btn-light">Voir les services</a>
+                    <a href="<?= $servicesUrl ?>" class="btn lp-btn-light" data-magnetic>Voir les services</a>
                 <?php else: ?>
-                    <a href="<?= APP_URL ?>/pages/register.php" class="btn lp-btn-light">Créer mon compte</a>
-                    <a href="<?= APP_URL ?>/pages/login.php" class="btn lp-btn-ghost">J'ai déjà un compte</a>
+                    <a href="<?= APP_URL ?>/pages/register.php" class="btn lp-btn-light" data-magnetic>Créer mon compte</a>
+                    <a href="<?= APP_URL ?>/pages/login.php" class="btn lp-btn-ghost" data-magnetic>J'ai déjà un compte</a>
                 <?php endif; ?>
             </div>
         </div>
@@ -337,14 +367,6 @@ $servicesUrl = APP_URL . '/pages/services.php';
 </section>
 
 <script>
-/* --- En-tête : ombre dès que la page défile --- */
-(function () {
-    const nav = document.getElementById('lpNav');
-    const onScroll = () => nav.classList.toggle('is-scrolled', window.scrollY > 8);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-})();
-
 /* --- Exemple de commande : le trajet de l'argent, en 4 étapes --- */
 (function () {
     const ticket = document.getElementById('lpTicket');

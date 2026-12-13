@@ -1,0 +1,224 @@
+/* ==========================================================================
+   Nexora : animations partagées (toutes les pages)
+   Pilotées par assets/js/motion.js. La classe .nx-js est posée sur <html>
+   dans le <head>, seulement si l'utilisateur n'a pas demandé à réduire
+   les animations : sans elle, tout le contenu reste visible et immobile.
+   ========================================================================== */
+
+/* --- Courbes et images clés ---------------------------------------------- */
+:root {
+    --nx-ease-out: cubic-bezier(.2, .75, .2, 1);
+    --nx-ease-io: cubic-bezier(.65, 0, .35, 1);
+    --nx-spring: cubic-bezier(.34, 1.56, .64, 1);
+}
+
+/* On anime « translate » et non « transform » : l'animation se combine
+   avec les transformations propres à chaque élément (inclinaison 3D…). */
+@keyframes nx-rise { from { opacity: 0; translate: 0 26px; } }
+@keyframes nx-slide-r { from { opacity: 0; translate: -28px 0; } }
+@keyframes nx-pop { from { opacity: 0; scale: .85; } }
+@keyframes nx-flip {
+    from { opacity: 0; transform: perspective(900px) rotateX(-38deg) translateY(34px); }
+}
+@keyframes nx-grow { from { transform: scaleX(0); } }
+@keyframes nx-grow-y { from { transform: scaleY(0); } }
+@keyframes nx-bob { 50% { translate: 0 -14px; } }
+@keyframes nx-bob-sm { 50% { translate: 0 -6px; } }
+@keyframes nx-hatch { to { background-position: 8.485px 0; } }
+@keyframes nx-word {
+    from { opacity: 0; transform: translateY(105%) rotateX(-75deg); }
+}
+@keyframes nx-pulse {
+    0% { box-shadow: 0 0 0 0 rgba(var(--nx-green-rgb), .55); }
+    100% { box-shadow: 0 0 0 18px rgba(var(--nx-green-rgb), 0); }
+}
+
+/* --- Pièce 3D (construite par motion.js dans chaque .c3d) ----------------- */
+/* Deux faces et une tranche faite de disques empilés : un vrai volume. */
+.c3d {
+    --s: 56px;          /* diamètre */
+    --t: 7px;           /* épaisseur */
+    --spin: 5s;
+    position: relative; display: inline-block; vertical-align: middle;
+    width: var(--s); height: var(--s);
+    transform-style: preserve-3d;
+    animation: c3d-spin var(--spin) linear infinite;
+}
+.c3d > i {
+    position: absolute; inset: 0; border-radius: 50%;
+    font-style: normal;
+}
+.c3d-edge {
+    background: #00703f;
+    transform: translateZ(calc((var(--k) - .5) * var(--t)));
+}
+.c3d-face {
+    display: grid; place-items: center;
+    font-family: var(--nx-display); font-weight: 800; font-size: calc(var(--s) * .46); line-height: 1;
+    color: #003d22;
+    background: radial-gradient(circle at 32% 28%, #7af3bd 0, #1fc47e 30%, #00a862 56%, #008a50 100%);
+    box-shadow: inset 0 0 0 calc(var(--s) * .07) #009452, inset 0 0 0 calc(var(--s) * .095) #35dc92;
+}
+.c3d-front { transform: translateZ(calc(var(--t) / 2 + .5px)); }
+.c3d-back  { transform: rotateY(180deg) translateZ(calc(var(--t) / 2 + .5px)); }
+.c3d.is-dark .c3d-face {
+    color: var(--nx-green);
+    background: radial-gradient(circle at 32% 28%, #4a4a4a 0, #161616 55%, #000 100%);
+    box-shadow: inset 0 0 0 calc(var(--s) * .07) #1f1f1f, inset 0 0 0 calc(var(--s) * .095) #3d3d3d;
+}
+.c3d.is-dark .c3d-edge { background: #262626; }
+@keyframes c3d-spin { to { transform: rotateY(360deg); } }
+
+/* Une pièce qui flotte : le parent donne la perspective et le flottement */
+.nx-float {
+    position: absolute; z-index: 1; pointer-events: none;
+    perspective: 600px;
+    animation: nx-bob var(--bob, 5s) ease-in-out infinite;
+    animation-delay: var(--bob-delay, 0s);
+}
+
+/* --- Titres : mot à mot, en basculant ------------------------------------ */
+.is-split .sw {
+    display: inline-block; overflow: hidden; vertical-align: top;
+    padding: .12em .02em .1em; margin: -.12em -.02em -.1em;
+    perspective: 600px;
+}
+.is-split .sw-i { display: inline-block; transform-origin: 50% 100%; }
+.nx-js .is-split:not(.is-in) .sw-i { opacity: 0; }
+.nx-js .is-split.is-in .sw-i {
+    animation: nx-word .95s var(--nx-ease-out) backwards;
+    animation-delay: calc(var(--i, 0) * 75ms + var(--split-delay, 0ms));
+}
+
+/* --- Apparition au défilement -------------------------------------------- */
+.nx-js [data-reveal] {
+    transition: opacity .9s var(--nx-ease-out), translate .9s var(--nx-ease-out), scale .9s var(--nx-ease-out), transform .9s var(--nx-ease-out);
+    transition-delay: var(--d, 0ms);
+}
+.nx-js [data-reveal]:not(.is-in) { opacity: 0; translate: 0 36px; }
+.nx-js [data-reveal="left"]:not(.is-in) { translate: -48px 0; }
+.nx-js [data-reveal="right"]:not(.is-in) { translate: 48px 0; }
+.nx-js [data-reveal="zoom"]:not(.is-in) { translate: none; scale: .9; }
+
+/* Les enfants d'un [data-stagger] entrent l'un après l'autre */
+.nx-js [data-stagger]:not(.is-in) > * { opacity: 0; }
+.nx-js [data-stagger].is-in > * {
+    animation: nx-rise .85s var(--nx-ease-out) backwards;
+    animation-delay: calc(var(--i, 0) * 85ms + var(--d, 0ms));
+}
+.nx-js [data-stagger="flip"].is-in > * { animation-name: nx-flip; transform-origin: 50% 100%; }
+.nx-js [data-stagger="left"].is-in > * { animation-name: nx-slide-r; }
+.nx-js [data-stagger="pop"].is-in > * { animation-name: nx-pop; animation-timing-function: var(--nx-spring); }
+
+/* --- Inclinaison 3D au survol (souris uniquement) ------------------------ */
+.nx-tilt {
+    transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform .6s var(--nx-ease-out);
+    will-change: transform;
+}
+.nx-tilt.is-tilting { transition: transform .12s linear; }
+/* Reflet qui suit la souris */
+.nx-glare { position: relative; isolation: isolate; }
+.nx-glare::after {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 5;
+    background: radial-gradient(420px circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, .35), transparent 45%);
+    opacity: 0; transition: opacity .3s ease;
+    mix-blend-mode: soft-light;
+}
+.nx-glare.is-tilting::after { opacity: 1; }
+
+/* Boutons aimantés */
+[data-magnetic] { transition: translate .35s var(--nx-ease-out), background-color .15s ease, color .15s ease, border-color .15s ease; }
+
+/* Reflet qui balaie les boutons verts au survol */
+.btn-primary { position: relative; overflow: hidden; isolation: isolate; }
+.btn-primary::after {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, .55) 50%, transparent 70%);
+    translate: -130% 0;
+}
+@media (hover: hover) {
+    .btn-primary:hover::after { translate: 130% 0; transition: translate .75s var(--nx-ease-io); }
+}
+
+/* Barre de progression de lecture (pages publiques) */
+.nx-progress {
+    position: fixed; inset: 0 0 auto 0; z-index: 1100; height: 3px;
+    background: var(--nx-green); transform-origin: 0 50%; transform: scaleX(var(--p, 0));
+    pointer-events: none;
+}
+
+/* ==========================================================================
+   Espace connecté : entrées en cascade, suivi qui se remplit
+   ========================================================================== */
+.nx-js .ax-main > *,
+.nx-js .main-wrapper > * { animation: nx-rise .75s var(--nx-ease-out) backwards; }
+.nx-js .ax-main > :nth-child(2), .nx-js .main-wrapper > :nth-child(2) { animation-delay: .08s; }
+.nx-js .ax-main > :nth-child(3), .nx-js .main-wrapper > :nth-child(3) { animation-delay: .16s; }
+.nx-js .ax-main > :nth-child(4), .nx-js .main-wrapper > :nth-child(4) { animation-delay: .24s; }
+.nx-js .ax-main > :nth-child(5), .nx-js .main-wrapper > :nth-child(5) { animation-delay: .32s; }
+.nx-js .ax-main > :nth-child(n+6), .nx-js .main-wrapper > :nth-child(n+6) { animation-delay: .4s; }
+
+/* Listes : motion.js numérote les éléments (--i) */
+.nx-js :is(.sv-grid, .ax-orders, .ax-reviews, .ax-tx, .ax-stats, .ax-list, .ax-split-legend) > * {
+    animation: nx-rise .7s var(--nx-ease-out) backwards;
+    animation-delay: calc(var(--i, 0) * 60ms + .25s);
+}
+.nx-js .ax-reviews > * { animation-name: nx-flip; transform-origin: 50% 100%; }
+.nx-js .ax-strip > * { animation: nx-flip .8s var(--nx-ease-out) backwards; animation-delay: calc(var(--i, 0) * 90ms + .15s); transform-origin: 50% 0; }
+.nx-js .ax-table tbody tr { animation: nx-rise .6s var(--nx-ease-out) backwards; animation-delay: calc(var(--i, 0) * 45ms + .25s); }
+
+/* Le suivi de commande se remplit, segment après segment */
+.ax-track-step::before { transform-origin: 0 50%; }
+.nx-js .ax-track-step::before { animation: nx-grow .7s var(--nx-ease-io) backwards; animation-delay: .45s; }
+.nx-js .ax-track-step:nth-child(2)::before { animation-delay: .7s; }
+.nx-js .ax-track-step:nth-child(3)::before { animation-delay: .95s; }
+.nx-js .ax-track-step:nth-child(4)::before { animation-delay: 1.2s; }
+/* L'étape en cours : les hachures défilent, comme un travail en marche */
+.nx-js .ax-track-step.is-now::before {
+    animation: nx-grow .7s var(--nx-ease-io) backwards, nx-hatch .9s linear infinite;
+}
+.nx-js .ax-split span { transform-origin: 0 50%; animation: nx-grow 1s var(--nx-ease-io) .35s backwards; }
+
+/* Petits détails vivants */
+.nx-js .ax-empty-ico { animation: nx-bob-sm 3.2s ease-in-out infinite; }
+.ax-stat-ico, .ax-tx-ico, .sv-ico, .ax-av { transition: transform .5s var(--nx-spring); }
+.ax-stat:hover .ax-stat-ico, .ax-tx li:hover .ax-tx-ico, .sv-card:hover .sv-ico { transform: rotateY(180deg) scale(1.08); }
+.ax-order:hover .ax-av { transform: scale(1.1) rotate(-6deg); }
+.ax-order { transition: background-color .2s ease; }
+.ax-order:hover { background: #fafbf9; }
+.sv-card { transition: border-color .15s ease, box-shadow .4s ease, transform .6s var(--nx-ease-out); }
+.sv-card:hover { box-shadow: 0 30px 50px -30px rgba(0, 0, 0, .35); }
+.nx-side-link i { transition: transform .35s var(--nx-spring); }
+.nx-side-link:hover i { transform: scale(1.2) rotate(-8deg); }
+.nx-side-link.is-active::before { animation: nx-grow-y .45s var(--nx-spring) .1s backwards; }
+.nx-side-wallet-add i { transition: transform .4s var(--nx-spring); }
+.nx-side-wallet-add:hover i { transform: rotate(90deg); }
+
+/* Pièce 3D posée dans la carte portefeuille (ajoutée par motion.js) */
+.ax-wallet .nx-float { right: 1.6rem; top: 1.4rem; }
+.ax-wallet .ax-wallet-top i { display: none; }
+
+/* Connexion et inscription */
+.nx-js .auth-form > * { animation: nx-rise .7s var(--nx-ease-out) backwards; }
+.nx-js .auth-form > :nth-child(2) { animation-delay: .08s; }
+.nx-js .auth-form > :nth-child(3) { animation-delay: .16s; }
+.nx-js .auth-form > :nth-child(4) { animation-delay: .24s; }
+.nx-js .auth-form > :nth-child(n+5) { animation-delay: .32s; }
+.nx-js .auth-trail li { animation: nx-slide-r .7s var(--nx-ease-out) backwards; }
+.nx-js .auth-trail li:nth-child(1) { animation-delay: .5s; }
+.nx-js .auth-trail li:nth-child(2) { animation-delay: .65s; }
+.nx-js .auth-trail li:nth-child(3) { animation-delay: .8s; }
+.nx-js .role-card { animation: nx-flip .8s var(--nx-ease-out) backwards; transform-origin: 50% 0; }
+.nx-js .role-card:nth-child(3) { animation-delay: .12s; }
+.auth-brand .nx-float:nth-of-type(1) { right: 12%; top: 14%; --bob: 6s; }
+.auth-brand .nx-float:nth-of-type(2) { right: 30%; bottom: 16%; --bob: 7s; --bob-delay: -2s; }
+.auth-brand .nx-float:nth-of-type(3) { right: 8%; bottom: 34%; --bob: 5s; --bob-delay: -1s; }
+@media (max-width: 991.98px) { .auth-brand .nx-float { display: none; } }
+
+/* --- Réduction des animations demandée : tout s'arrête ------------------- */
+@media (prefers-reduced-motion: reduce) {
+    .c3d, .nx-float, .nx-progress { animation: none !important; }
+    .nx-tilt { transform: none !important; }
+    .btn-primary::after { display: none; }
+}

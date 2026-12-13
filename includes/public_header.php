@@ -7,6 +7,7 @@
 $lpHome = basename($_SERVER['SCRIPT_NAME']) === 'index.php' ? '' : APP_URL . '/pages/index.php';
 ?>
 <!-- ============ EN-TÊTE ============ -->
+<div class="nx-progress" aria-hidden="true"></div>
 <header class="lp-nav" id="lpNav">
     <div class="container lp-nav-inner">
         <a class="lp-logo" href="<?= APP_URL ?>/pages/index.php" aria-label="<?= e(APP_NAME) ?>, accueil">
@@ -26,7 +27,7 @@ $lpHome = basename($_SERVER['SCRIPT_NAME']) === 'index.php' ? '' : APP_URL . '/p
                 <a href="<?= $espaceUrl ?>" class="btn btn-primary lp-btn">Mon espace</a>
             <?php else: ?>
                 <a href="<?= APP_URL ?>/pages/login.php" class="lp-login">Connexion</a>
-                <a href="<?= APP_URL ?>/pages/register.php" class="btn btn-primary lp-btn">Créer un compte</a>
+                <a href="<?= APP_URL ?>/pages/register.php" class="btn btn-primary lp-btn" data-magnetic>Créer un compte</a>
             <?php endif; ?>
         </div>
     </div>
