@@ -1,68 +1,112 @@
 <?php
+/**
+ * Navigation de l'espace connecté (client et prestataire).
+ * Grand écran : barre latérale noire avec libellés et solde.
+ * Tablette et mobile : barre du haut (logo, solde, compte) et onglets en bas.
+ * Styles : assets/css/nexora.css, section 7.
+ */
 $user = currentUser();
 $role = currentRole();
 $current_page = basename($_SERVER['SCRIPT_NAME']);
 $solde = (float)($user['solde_portefeuille'] ?? 0);
-?>
+$prenomNav = (string)($user['prenom_utilisateur'] ?? '');
+$nomNav = trim($prenomNav . ' ' . ($user['nom_utilisateur'] ?? ''));
+$logoutUrl = APP_URL . '/actions/logout_action.php?token=' . csrfToken();
 
-<!-- Barre du haut : la marque et le solde, toujours visibles -->
-<div class="nx-app-glow" aria-hidden="true"></div>
-<header class="nx-topbar">
-    <div class="container nx-topbar-inner">
-        <a class="nx-brand" href="<?= APP_URL ?>/pages/dashboard.php" aria-label="<?= e(APP_NAME) ?>, mon tableau de bord">
-            <span class="nx-brand-mark" aria-hidden="true"><i class="bi bi-lightning-charge-fill"></i></span>
-            <?= e(APP_NAME) ?>
+// [fichier, icône, libellé, libellé court pour les onglets mobiles]
+if ($role === 'prestataire') {
+    $navLinks = [
+        ['dashboard.php',         'bi-grid-1x2',       'Tableau de bord', 'Accueil'],
+        ['services.php',          'bi-collection',     'Mes offres',      'Offres'],
+        ['create_prestation.php', 'bi-plus-square',    'Publier une offre', 'Publier'],
+        ['mes_avis.php',          'bi-star',           'Mes avis',        'Avis'],
+        ['wallet.php',            'bi-wallet2',        'Portefeuille',    null],
+        ['profile.php',           'bi-person',         'Profil',          'Profil'],
+    ];
+} else {
+    $navLinks = [
+        ['dashboard.php', 'bi-grid-1x2', 'Mes commandes',         'Commandes'],
+        ['services.php',  'bi-search',   'Trouver un prestataire', 'Explorer'],
+        ['wallet.php',    'bi-wallet2',  'Portefeuille',           'Argent'],
+        ['profile.php',   'bi-person',   'Profil',                 'Profil'],
+    ];
+}
+// La page d'édition d'une offre appartient à « Mes offres »
+$activePage = $current_page === 'edit_prestation.php' ? 'services.php' : $current_page;
+// Icône pleine pour la page active, quand Bootstrap Icons en propose une
+$navIcon = function (string $icon, bool $on): string {
+    $pleines = ['bi-grid-1x2', 'bi-collection', 'bi-plus-square', 'bi-star', 'bi-person', 'bi-house'];
+    return $on && in_array($icon, $pleines, true) ? $icon . '-fill' : $icon;
+};
+?>
+<aside class="nx-side" aria-label="Navigation">
+    <a class="nx-logo" href="<?= APP_URL ?>/pages/dashboard.php" aria-label="<?= e(APP_NAME) ?>, tableau de bord">
+        <span class="nx-mark" aria-hidden="true"><?= e(mb_substr(APP_NAME, 0, 1)) ?></span><?= e(APP_NAME) ?>
+    </a>
+
+    <div class="nx-side-wallet <?= $activePage === 'wallet.php' ? 'is-active' : '' ?>">
+        <a class="nx-side-wallet-main" href="<?= APP_URL ?>/pages/wallet.php">
+            <span>Solde disponible <i class="bi bi-arrow-up-right" aria-hidden="true"></i></span>
+            <strong><?= formatMontant($solde) ?> <small>FCFA</small></strong>
         </a>
-        <div class="nx-topbar-right">
-            <a class="nx-balance <?= $current_page === 'wallet.php' ? 'is-active' : '' ?>" href="<?= APP_URL ?>/pages/wallet.php" aria-label="Mon portefeuille : <?= formatMontant($solde) ?> FCFA">
-                <i class="bi bi-wallet2" aria-hidden="true"></i>
-                <strong><?= formatMontant($solde) ?></strong> <span>FCFA</span>
+        <?php if (WALLET_DEMO_RECHARGE): ?>
+            <a class="nx-side-wallet-add" href="<?= APP_URL ?>/pages/wallet.php#recharger"><i class="bi bi-plus-lg" aria-hidden="true"></i> Recharger</a>
+        <?php endif; ?>
+    </div>
+
+    <nav class="nx-side-nav" aria-label="Menu principal">
+        <p class="nx-side-label"><?= $role === 'prestataire' ? 'Espace prestataire' : 'Espace client' ?></p>
+        <?php foreach ($navLinks as [$file, $icon, $label]):
+            if ($file === 'wallet.php') continue; // déjà accessible par le solde
+            $on = $activePage === $file; ?>
+            <a href="<?= APP_URL ?>/pages/<?= $file ?>" class="nx-side-link <?= $on ? 'is-active' : '' ?>"<?= $on ? ' aria-current="page"' : '' ?>>
+                <i class="bi <?= $navIcon($icon, $on) ?>" aria-hidden="true"></i> <?= e($label) ?>
             </a>
-            <span class="nx-role"><?= e(ucfirst((string)$role)) ?></span>
+        <?php endforeach; ?>
+    </nav>
+
+    <div class="nx-side-foot">
+        <div class="nx-side-user">
+            <span class="nx-avatar" aria-hidden="true"><?= e(initials($nomNav ?: 'U')) ?></span>
+            <div class="min-w-0">
+                <strong><?= e($nomNav) ?></strong>
+                <small><?= e(ucfirst((string)$role)) ?></small>
+            </div>
+        </div>
+        <a href="<?= APP_URL ?>/pages/index.php" class="nx-side-link"><i class="bi bi-house" aria-hidden="true"></i> Site public</a>
+        <a href="<?= e($logoutUrl) ?>" class="nx-side-link is-quit"><i class="bi bi-box-arrow-left" aria-hidden="true"></i> Se déconnecter</a>
+    </div>
+</aside>
+
+<header class="nx-mtop">
+    <a class="nx-logo" href="<?= APP_URL ?>/pages/dashboard.php" aria-label="<?= e(APP_NAME) ?>, tableau de bord">
+        <span class="nx-mark" aria-hidden="true"><?= e(mb_substr(APP_NAME, 0, 1)) ?></span><?= e(APP_NAME) ?>
+    </a>
+    <div class="nx-mtop-right">
+        <a class="nx-mtop-balance" href="<?= APP_URL ?>/pages/wallet.php" aria-label="Portefeuille : <?= formatMontant($solde) ?> FCFA">
+            <?= formatMontant($solde) ?> <small>FCFA</small>
+        </a>
+        <div class="dropdown">
+            <button type="button" class="btn p-0 dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Mon compte">
+                <span class="nx-avatar"><?= e(initials($nomNav ?: 'U')) ?></span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+                <li><div class="dropdown-header"><?= e($nomNav) ?>, <?= e((string)$role) ?></div></li>
+                <li><a class="dropdown-item" href="<?= APP_URL ?>/pages/wallet.php"><i class="bi bi-wallet2 me-2" aria-hidden="true"></i>Portefeuille</a></li>
+                <li><a class="dropdown-item" href="<?= APP_URL ?>/pages/index.php"><i class="bi bi-house me-2" aria-hidden="true"></i>Site public</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item text-danger" href="<?= e($logoutUrl) ?>"><i class="bi bi-box-arrow-left me-2" aria-hidden="true"></i>Se déconnecter</a></li>
+            </ul>
         </div>
     </div>
 </header>
 
-<div class="glass-dock-wrapper">
-    <nav class="glass-dock" aria-label="Navigation principale">
-        <a href="<?= APP_URL ?>/pages/index.php" class="dock-item <?= ($current_page == 'index.php') ? 'active' : '' ?>" data-tooltip="Accueil" aria-label="Accueil">
-            <i class="bi bi-house-door-fill" aria-hidden="true"></i>
+<nav class="nx-tabs" aria-label="Menu principal">
+    <?php foreach ($navLinks as [$file, $icon, , $short]):
+        if ($short === null) continue;
+        $on = $activePage === $file; ?>
+        <a href="<?= APP_URL ?>/pages/<?= $file ?>" class="nx-tab <?= $on ? 'is-active' : '' ?>"<?= $on ? ' aria-current="page"' : '' ?>>
+            <i class="bi <?= $navIcon($icon, $on) ?>" aria-hidden="true"></i><?= e($short) ?>
         </a>
-
-        <div class="dock-separator" aria-hidden="true"></div>
-
-        <?php if ($role === 'prestataire'): ?>
-            <a href="<?= APP_URL ?>/pages/services.php" class="dock-item <?= ($current_page == 'services.php') ? 'active' : '' ?>" data-tooltip="Mes Services" aria-label="Mes Services">
-                <i class="bi bi-grid-1x2" aria-hidden="true"></i>
-            </a>
-            <a href="<?= APP_URL ?>/pages/create_prestation.php" class="dock-item <?= ($current_page == 'create_prestation.php') ? 'active' : '' ?>" data-tooltip="Publier" aria-label="Publier">
-                <i class="bi bi-plus-lg" aria-hidden="true"></i>
-            </a>
-        <?php else: ?>
-            <a href="<?= APP_URL ?>/pages/services.php" class="dock-item <?= ($current_page == 'services.php') ? 'active' : '' ?>" data-tooltip="Explorer" aria-label="Explorer">
-                <i class="bi bi-compass" aria-hidden="true"></i>
-            </a>
-        <?php endif; ?>
-
-        <div class="dock-separator" aria-hidden="true"></div>
-
-        <div class="dropup">
-            <a href="#" class="dock-item user-avatar-item" role="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Mon compte">
-                <div class="dock-avatar">
-                    <?= strtoupper(substr($user['prenom_utilisateur'] ?? 'U', 0, 1)) ?>
-                </div>
-            </a>
-            <ul class="dropdown-menu dropdown-menu-end dock-menu mb-3">
-                <li><div class="dropdown-header small"><?= e($user['prenom_utilisateur'] ?? '') ?> (<?= e(ucfirst((string)$role)) ?>)</div></li>
-                <li><a class="dropdown-item py-2" href="<?= APP_URL ?>/pages/profile.php"><i class="bi bi-person-circle me-2"></i> Profil</a></li>
-                <li><a class="dropdown-item py-2" href="<?= APP_URL ?>/pages/dashboard.php"><i class="bi bi-speedometer2 me-2"></i> Dashboard</a></li>
-                <li><a class="dropdown-item py-2" href="<?= APP_URL ?>/pages/wallet.php"><i class="bi bi-wallet2 me-2"></i> Portefeuille</a></li>
-                <?php if ($role === 'prestataire'): ?>
-                <li><a class="dropdown-item py-2" href="<?= APP_URL ?>/pages/mes_avis.php"><i class="bi bi-star me-2"></i> Mes avis</a></li>
-                <?php endif; ?>
-                <li><hr class="dropdown-divider"></li>
-                <li><a class="dropdown-item py-2 text-danger" href="<?= APP_URL ?>/actions/logout_action.php?token=<?= csrfToken() ?>"><i class="bi bi-power me-2"></i> Quitter</a></li>
-            </ul>
-        </div>
-    </nav>
-</div>
+    <?php endforeach; ?>
+</nav>

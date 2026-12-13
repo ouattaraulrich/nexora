@@ -33,7 +33,7 @@ foreach ($services as $sv) {
 <?php include __DIR__ . '/../includes/navbar.php'; ?>
 
 <main class="container ax-main">
-    <a href="<?= APP_URL ?>/pages/services.php" class="ax-back"><i class="bi bi-arrow-left" aria-hidden="true"></i> Mes prestations</a>
+    <a href="<?= APP_URL ?>/pages/services.php" class="ax-back"><i class="bi bi-arrow-left" aria-hidden="true"></i> Mes offres</a>
     <?= flashHtml() ?>
 
     <header class="ax-head">

@@ -130,9 +130,9 @@ $recentItems = $recent->fetchAll();
         </div>
         <div class="ax-actions">
             <?php if ($role === 'prestataire'): ?>
-                <a href="<?= APP_URL ?>/pages/services.php" class="btn btn-outline-primary ax-btn"><i class="bi bi-grid-1x2" aria-hidden="true"></i> Mes prestations</a>
+                <a href="<?= APP_URL ?>/pages/services.php" class="btn btn-outline-primary ax-btn"><i class="bi bi-collection" aria-hidden="true"></i> Mes offres</a>
                 <?php if (!empty($user['est_valide'])): ?>
-                    <a href="<?= APP_URL ?>/pages/create_prestation.php" class="btn btn-primary ax-btn"><i class="bi bi-plus-lg" aria-hidden="true"></i> Nouvelle prestation</a>
+                    <a href="<?= APP_URL ?>/pages/create_prestation.php" class="btn btn-primary ax-btn"><i class="bi bi-plus-lg" aria-hidden="true"></i> Nouvelle offre</a>
                 <?php endif; ?>
             <?php else: ?>
                 <a href="<?= APP_URL ?>/pages/services.php" class="btn btn-primary ax-btn"><i class="bi bi-search" aria-hidden="true"></i> Trouver un prestataire</a>
@@ -147,47 +147,31 @@ $recentItems = $recent->fetchAll();
         </div>
     <?php endif; ?>
 
-    <div class="row g-3 mb-4">
-        <div class="col-lg-5">
-            <div class="ax-wallet">
-                <div class="ax-wallet-top">
-                    <span>Mon portefeuille</span>
-                    <i class="bi bi-wallet2" aria-hidden="true"></i>
-                </div>
-                <div class="ax-wallet-amount"><?= formatMontant($solde) ?><small>FCFA</small></div>
-                <div class="ax-wallet-foot">
-                    <a href="<?= APP_URL ?>/pages/wallet.php" class="ax-wallet-btn"><i class="bi bi-plus-lg" aria-hidden="true"></i> Recharger</a>
-                    <a href="<?= APP_URL ?>/pages/wallet.php" class="ax-wallet-btn is-ghost">Voir les mouvements</a>
-                </div>
-            </div>
+    <!-- Les chiffres clés, en une bande. Le solde est dans la navigation. -->
+    <div class="ax-strip">
+        <div>
+            <span class="ax-strip-label">En attente <i class="bi bi-hourglass-split" aria-hidden="true"></i></span>
+            <span class="ax-strip-num"><?= $stats['en_attente'] ?></span>
         </div>
-        <div class="col-lg-7">
-            <div class="ax-stats">
-                <div class="ax-stat">
-                    <div class="ax-stat-top">En attente <span class="ax-stat-ico is-wait"><i class="bi bi-hourglass-split" aria-hidden="true"></i></span></div>
-                    <div class="ax-stat-num"><?= $stats['en_attente'] ?></div>
-                </div>
-                <div class="ax-stat">
-                    <div class="ax-stat-top">En cours <span class="ax-stat-ico is-run"><i class="bi bi-lightning-charge-fill" aria-hidden="true"></i></span></div>
-                    <div class="ax-stat-num"><?= $stats['acceptees'] ?></div>
-                </div>
-                <div class="ax-stat">
-                    <div class="ax-stat-top">Terminées <span class="ax-stat-ico is-done"><i class="bi bi-check2-all" aria-hidden="true"></i></span></div>
-                    <div class="ax-stat-num"><?= $stats['terminees'] ?><small> / <?= $stats['total'] ?></small></div>
-                </div>
-                <?php if ($role === 'prestataire'): ?>
-                    <a class="ax-stat text-decoration-none" href="<?= APP_URL ?>/pages/mes_avis.php">
-                        <div class="ax-stat-top">Ma note <span class="ax-stat-ico is-star"><i class="bi bi-star-fill" aria-hidden="true"></i></span></div>
-                        <div class="ax-stat-num"><?= $nbAvis ? str_replace('.', ',', (string)$moyenne) : '–' ?><small> / 5, <?= (int)$nbAvis ?> avis</small></div>
-                    </a>
-                <?php else: ?>
-                    <div class="ax-stat">
-                        <div class="ax-stat-top">Commandes <span class="ax-stat-ico"><i class="bi bi-bag-check" aria-hidden="true"></i></span></div>
-                        <div class="ax-stat-num"><?= $stats['total'] ?></div>
-                    </div>
-                <?php endif; ?>
-            </div>
+        <div>
+            <span class="ax-strip-label">En cours <i class="bi bi-lightning-charge" aria-hidden="true"></i></span>
+            <span class="ax-strip-num"><?= $stats['acceptees'] ?></span>
         </div>
+        <div class="is-money">
+            <span class="ax-strip-label"><?= $role === 'prestataire' ? 'Payées' : 'Terminées' ?> <i class="bi bi-check2-all" aria-hidden="true"></i></span>
+            <span class="ax-strip-num"><?= $stats['terminees'] ?><small> / <?= $stats['total'] ?></small></span>
+        </div>
+        <?php if ($role === 'prestataire'): ?>
+            <a href="<?= APP_URL ?>/pages/mes_avis.php">
+                <span class="ax-strip-label">Ma note <i class="bi bi-arrow-up-right" aria-hidden="true"></i></span>
+                <span class="ax-strip-num"><?= $nbAvis ? str_replace('.', ',', (string)$moyenne) : '–' ?><small> / 5, <?= (int)$nbAvis ?> avis</small></span>
+            </a>
+        <?php else: ?>
+            <a href="<?= APP_URL ?>/pages/wallet.php" class="is-money">
+                <span class="ax-strip-label">Solde <i class="bi bi-arrow-up-right" aria-hidden="true"></i></span>
+                <span class="ax-strip-num"><?= formatMontant($solde) ?><small> FCFA</small></span>
+            </a>
+        <?php endif; ?>
     </div>
 
     <section class="ax-panel">
@@ -202,7 +186,7 @@ $recentItems = $recent->fetchAll();
                 <?php if ($role === 'prestataire'): ?>
                     <h3>Aucune demande pour l'instant</h3>
                     <p>Les demandes de vos clients apparaîtront ici. Des offres claires, avec un prix, en attirent davantage.</p>
-                    <a href="<?= APP_URL ?>/pages/services.php" class="btn btn-primary ax-btn">Voir mes prestations</a>
+                    <a href="<?= APP_URL ?>/pages/services.php" class="btn btn-primary ax-btn">Voir mes offres</a>
                 <?php else: ?>
                     <h3>Aucune commande pour l'instant</h3>
                     <p>Choisissez un prestataire dans le catalogue : votre commande apparaîtra ici, avec son suivi.</p>

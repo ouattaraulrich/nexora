@@ -179,6 +179,12 @@ foreach ($transactions as $t) { $t['montant'] > 0 ? $totalIn += $t['montant'] : 
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
+// Arrivée depuis le bouton « Recharger » de la navigation : on ouvre directement la fenêtre
+const modalRecharge = document.getElementById('modalRecharge');
+if (modalRecharge && location.hash === '#recharger') {
+    bootstrap.Modal.getOrCreateInstance(modalRecharge).show();
+    history.replaceState(null, '', location.pathname + location.search);
+}
 document.querySelectorAll('.ax-quick button').forEach(b => b.addEventListener('click', () => {
     const input = document.getElementById('montant');
     input.value = b.dataset.amount;

@@ -74,18 +74,18 @@ $prestations = $stmt->fetchAll();
 
 <?php include __DIR__ . '/../includes/navbar.php'; ?>
 
-<main class="container py-5">
+<main class="container ax-main">
     <?= flashHtml() ?>
 
     <div class="sv-head">
         <div>
-            <h1><?= $role === 'prestataire' ? 'Mes prestations' : 'Trouver un prestataire' ?></h1>
+            <h1><?= $role === 'prestataire' ? 'Mes offres' : 'Trouver un prestataire' ?></h1>
             <p><?php if ($role === 'prestataire'): ?><?= count($prestations) ?> prestation<?= count($prestations) > 1 ? 's' : '' ?> publiée<?= count($prestations) > 1 ? 's' : '' ?>.<?php else: ?>Comparez les offres et les prix, puis commandez. Votre paiement reste protégé.<?php endif; ?></p>
         </div>
         <?php if ($role === 'prestataire'): ?>
             <?php if (!empty($user['est_valide'])): ?>
                 <a href="<?= APP_URL ?>/pages/create_prestation.php" class="btn btn-primary">
-                    <i class="bi bi-plus-lg me-1" aria-hidden="true"></i> Nouvelle prestation
+                    <i class="bi bi-plus-lg me-1" aria-hidden="true"></i> Nouvelle offre
                 </a>
             <?php else: ?>
                 <span class="badge bg-warning-subtle text-warning-emphasis rounded-pill px-3 py-2">

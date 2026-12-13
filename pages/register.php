@@ -11,19 +11,13 @@ $loc = getLocationData();
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Inscription — <?= e(APP_NAME) ?></title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <link rel="stylesheet" href="<?= APP_URL ?>/assets/css/nexora.css">
-    <link rel="stylesheet" href="<?= APP_URL ?>/assets/css/auth.css">
+<?php $extraCss = ['auth.css']; require __DIR__ . '/../includes/head_assets.php'; ?>
 </head>
 <body>
 <div class="auth">
     <aside class="auth-brand">
         <a class="auth-logo" href="<?= APP_URL ?>/pages/index.php">
-            <span class="auth-logo-mark" aria-hidden="true"><i class="bi bi-lightning-charge-fill"></i></span>
+            <span class="nx-mark" aria-hidden="true"><?= e(mb_substr(APP_NAME, 0, 1)) ?></span>
             <?= e(APP_NAME) ?>
         </a>
         <div class="auth-pitch">

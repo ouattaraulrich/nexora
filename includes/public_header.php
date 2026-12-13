@@ -10,7 +10,7 @@ $lpHome = basename($_SERVER['SCRIPT_NAME']) === 'index.php' ? '' : APP_URL . '/p
 <header class="lp-nav" id="lpNav">
     <div class="container lp-nav-inner">
         <a class="lp-logo" href="<?= APP_URL ?>/pages/index.php" aria-label="<?= e(APP_NAME) ?>, accueil">
-            <span class="lp-logo-mark" aria-hidden="true"><i class="bi bi-lightning-charge-fill"></i></span>
+            <span class="nx-mark" aria-hidden="true"><?= e(mb_substr(APP_NAME, 0, 1)) ?></span>
             <?= e(APP_NAME) ?>
         </a>
 

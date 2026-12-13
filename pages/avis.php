@@ -109,6 +109,7 @@ $notes  = [5 => 'Excellent', 4 => 'Très bien', 3 => 'Satisfaisant', 2 => 'Déce
     </form>
 </main>
 
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
 (function () {
     const text = document.getElementById('rating-label');

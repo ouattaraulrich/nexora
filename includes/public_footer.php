@@ -8,7 +8,7 @@ $servicesUrl = $servicesUrl ?? APP_URL . '/pages/services.php';
         <div class="row g-4">
             <div class="col-lg-5">
                 <a class="lp-logo" href="<?= APP_URL ?>/pages/index.php">
-                    <span class="lp-logo-mark" aria-hidden="true"><i class="bi bi-lightning-charge-fill"></i></span>
+                    <span class="nx-mark" aria-hidden="true"><?= e(mb_substr(APP_NAME, 0, 1)) ?></span>
                     <?= e(APP_NAME) ?>
                 </a>
                 <p class="mt-3 mb-0">Des prestataires vérifiés près de chez vous, et un paiement protégé jusqu'à la fin du travail.</p>
