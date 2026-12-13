@@ -12,253 +12,175 @@ $db = getDB();
 $categories = $db->query("SELECT c.*, COUNT(s.id_service) AS nb_services FROM Categorie c LEFT JOIN Service s ON s.id_categorie = c.id_categorie GROUP BY c.id_categorie ORDER BY c.nom_categorie ASC")->fetchAll();
 $services = $db->query("SELECT s.*, c.nom_categorie FROM Service s JOIN Categorie c ON c.id_categorie = s.id_categorie ORDER BY c.nom_categorie ASC, s.nom_service ASC")->fetchAll();
 $offres = $db->query("SELECT p.*, s.nom_service, u.nom_utilisateur, u.prenom_utilisateur FROM Prestation p JOIN Service s ON s.id_service = p.id_service JOIN Utilisateur u ON u.id_utilisateur = p.id_utilisateur ORDER BY p.id_prestation DESC LIMIT 10")->fetchAll();
+$nbEnLigne = (int)$db->query("SELECT COUNT(*) FROM Prestation WHERE est_active = 1")->fetchColumn();
+$svcParCat = [];
+foreach ($services as $sv) { $svcParCat[$sv['nom_categorie']][] = $sv; }
 ?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <title>Configuration Nexora — <?= APP_NAME ?></title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <link rel="stylesheet" href="<?= APP_URL ?>/assets/css/nexora.css">
-    <style>
-        :root {
-            --sidebar-bg: #1e293b;
-            --main-bg: #f8fafc;
-            --accent: #4f46e5;
-        }
-
-        body { 
-            background-color: var(--main-bg); 
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            color: #1e293b;
-        }
-
-        /* Sidebar reste inchangée comme demandé */
-
-        /* Style des Cartes Modernes */
-        .glass-card {
-            background: white;
-            border-radius: 1.5rem;
-            border: 1px solid rgba(226, 232, 240, 0.8);
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
-            padding: 1.5rem;
-            height: 100%;
-        }
-
-        .stat-icon {
-            width: 48px; height: 48px;
-            border-radius: 12px;
-            display: flex; align-items: center; justify-content: center;
-            font-size: 1.5rem; margin-bottom: 1rem;
-        }
-
-        /* Liste de gestion élégante */
-        .action-list-item {
-            display: flex; align-items: center; justify-content: space-between;
-            padding: 1rem;
-            margin-bottom: 0.75rem;
-            background: #f8fafc;
-            border-radius: 12px;
-            transition: all 0.2s;
-        }
-        .action-list-item:hover { transform: translateX(5px); background: #f1f5f9; }
-
-        .icon-box {
-            width: 40px; height: 40px;
-            background: white;
-            border-radius: 10px;
-            display: flex; align-items: center; justify-content: center;
-            color: var(--accent);
-            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-            margin-right: 1rem;
-        }
-
-        .btn-add {
-            border-radius: 10px;
-            padding: 0.6rem 1.25rem;
-            font-weight: 700;
-        }
-
-        .table-custom thead th {
-            background: transparent;
-            border-bottom: 2px solid #f1f5f9;
-            color: #64748b;
-            font-size: 0.8rem;
-            text-transform: uppercase;
-            padding: 1.25rem;
-        }
-
-        .table-custom tbody td { padding: 1.25rem; border: none; vertical-align: middle; }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catégories et services — <?= e(APP_NAME) ?></title>
+<?php $extraCss = ['app.css']; require __DIR__ . '/../../includes/head_assets.php'; ?>
 </head>
-<body>
+<body class="ax-admin">
 
 <?php $adminActive = 'categories'; require __DIR__ . '/../../includes/admin_nav.php'; ?>
 
-<div class="main-wrapper">
+<main class="main-wrapper">
+    <header class="ax-head">
+        <div>
+            <h1 class="ax-title">Catégories et services</h1>
+            <p class="ax-sub">Le classement que voient les clients dans le catalogue, et que choisissent les prestataires pour leurs offres.</p>
+        </div>
+    </header>
+
     <?= flashHtml() ?>
-    <div class="row mb-5">
-        <div class="col-md-12">
-            <h1 class="fw-800" style="letter-spacing: -1.5px;">Configuration Services</h1>
-            <p class="text-muted">Gérez l'ossature de la plateforme Nexora</p>
+
+    <div class="ax-stats ax-stats-3 mb-4">
+        <div class="ax-stat">
+            <div class="ax-stat-top">Catégories <span class="ax-stat-ico"><i class="bi bi-grid-fill" aria-hidden="true"></i></span></div>
+            <div class="ax-stat-num"><?= count($categories) ?></div>
+        </div>
+        <div class="ax-stat">
+            <div class="ax-stat-top">Types de service <span class="ax-stat-ico is-run"><i class="bi bi-layers-half" aria-hidden="true"></i></span></div>
+            <div class="ax-stat-num"><?= count($services) ?></div>
+        </div>
+        <div class="ax-stat">
+            <div class="ax-stat-top">Offres en ligne <span class="ax-stat-ico is-done"><i class="bi bi-megaphone" aria-hidden="true"></i></span></div>
+            <div class="ax-stat-num"><?= $nbEnLigne ?></div>
         </div>
     </div>
 
-    <div class="row g-4 mb-5">
-        <div class="col-md-4">
-            <div class="glass-card">
-                <div class="stat-icon bg-primary text-white"><i class="bi bi-grid-fill"></i></div>
-                <h3 class="fw-800 m-0"><?= count($categories) ?></h3>
-                <p class="text-muted m-0 small">Catégories actives</p>
-            </div>
-        </div>
-        <div class="col-md-4">
-            <div class="glass-card">
-                <div class="stat-icon bg-success text-white"><i class="bi bi-layers-half"></i></div>
-                <h3 class="fw-800 m-0"><?= count($services) ?></h3>
-                <p class="text-muted m-0 small">Types de services</p>
-            </div>
-        </div>
-        <div class="col-md-4">
-            <div class="glass-card">
-                <div class="stat-icon bg-warning text-white"><i class="bi bi-megaphone"></i></div>
-                <h3 class="fw-800 m-0"><?= count($offres) ?></h3>
-                <p class="text-muted m-0 small">Prestations en ligne</p>
-            </div>
-        </div>
-    </div>
-
-    <div class="row g-4">
-        <div class="col-lg-6">
-            <div class="glass-card">
-                <div class="d-flex justify-content-between align-items-center mb-4">
-                    <h5 class="fw-800 m-0 text-uppercase small text-muted">Gestion des Catégories</h5>
-                    <button class="btn btn-primary btn-add btn-sm" data-bs-toggle="collapse" data-bs-target="#formCat">
-                        <i class="bi bi-plus-lg"></i> Ajouter
-                    </button>
+    <div class="row g-3 mb-4 align-items-start">
+        <div class="col-xl-5">
+            <section class="ax-panel">
+                <div class="ax-panel-head">
+                    <h2 class="ax-panel-title"><i class="bi bi-grid" aria-hidden="true"></i> Catégories</h2>
+                    <span class="ax-count"><?= count($categories) ?></span>
                 </div>
-
-                <div class="collapse mb-4" id="formCat">
-                    <form action="<?= APP_URL ?>/actions/admin/manage_categorie.php" method="POST" class="p-3 bg-light rounded-4">
-                        <?= csrfField() ?>
-                        <input type="hidden" name="action" value="add">
-                        <div class="row g-2">
-                            <div class="col-8"><input type="text" name="nom_categorie" class="form-control border-0 shadow-sm" placeholder="Ex: Maison..." required></div>
-                            <div class="col-4"><input type="text" name="icone_categorie" class="form-control border-0 shadow-sm" placeholder="bi-house"></div>
-                            <div class="col-12 mt-2"><button class="btn btn-dark w-100 rounded-3">Enregistrer la catégorie</button></div>
-                        </div>
-                    </form>
-                </div>
-
-                <?php foreach ($categories as $c): ?>
-                <div class="action-list-item">
-                    <div class="d-flex align-items-center">
-                        <div class="icon-box"><i class="bi <?= e($c['icone_categorie'] ?? 'bi-tag') ?>"></i></div>
-                        <div>
-                            <span class="fw-700 d-block"><?= e($c['nom_categorie']) ?></span>
-                            <span class="small text-muted"><?= (int)$c['nb_services'] ?> service<?= $c['nb_services'] > 1 ? 's reliés' : ' relié' ?></span>
-                        </div>
+                <form action="<?= APP_URL ?>/actions/admin/manage_categorie.php" method="POST" class="ax-inline-form ax-form">
+                    <?= csrfField() ?>
+                    <input type="hidden" name="action" value="add">
+                    <span class="ax-icon-preview" aria-hidden="true"><i class="bi bi-tag" id="iconPreview"></i></span>
+                    <div class="flex-grow-1 min-w-0">
+                        <label class="visually-hidden" for="nomCat">Nom de la catégorie</label>
+                        <input type="text" name="nom_categorie" id="nomCat" class="form-control" placeholder="Nouvelle catégorie" required>
                     </div>
-                    <form action="<?= APP_URL ?>/actions/admin/manage_categorie.php" method="POST" onsubmit="return confirm('Supprimer cette catégorie ?')">
-                        <?= csrfField() ?>
-                        <input type="hidden" name="action" value="delete">
-                        <input type="hidden" name="id_categorie" value="<?= $c['id_categorie'] ?>">
-                        <button class="btn border-0 text-danger"><i class="bi bi-trash3"></i></button>
-                    </form>
-                </div>
-                <?php endforeach; ?>
-            </div>
+                    <div class="ax-icon-field">
+                        <label class="visually-hidden" for="iconeCat">Icône Bootstrap</label>
+                        <input type="text" name="icone_categorie" id="iconeCat" class="form-control" placeholder="bi-house" pattern="bi-[a-z0-9\-]{1,40}">
+                    </div>
+                    <button type="submit" class="btn btn-primary ax-act">Ajouter</button>
+                </form>
+                <p class="ax-hint px-4 pb-2 m-0">Icône : un nom de <a href="https://icons.getbootstrap.com/" target="_blank" rel="noopener">Bootstrap Icons</a>, par exemple bi-house ou bi-truck.</p>
+                <ul class="ax-list">
+                    <?php foreach ($categories as $c): $n = (int)$c['nb_services']; ?>
+                    <li>
+                        <span class="sv-ico" aria-hidden="true"><i class="bi <?= e($c['icone_categorie'] ?: 'bi-tag') ?>"></i></span>
+                        <div class="min-w-0 flex-grow-1">
+                            <strong><?= e($c['nom_categorie']) ?></strong>
+                            <small><?= $n ?> service<?= $n > 1 ? 's' : '' ?></small>
+                        </div>
+                        <form action="<?= APP_URL ?>/actions/admin/manage_categorie.php" method="POST" class="m-0" onsubmit="return confirm('Supprimer la catégorie <?= e(addslashes($c['nom_categorie'])) ?> ?')">
+                            <?= csrfField() ?>
+                            <input type="hidden" name="action" value="delete">
+                            <input type="hidden" name="id_categorie" value="<?= (int)$c['id_categorie'] ?>">
+                            <button type="submit" class="ax-icon-btn is-danger" aria-label="Supprimer la catégorie <?= e($c['nom_categorie']) ?>"><i class="bi bi-trash3" aria-hidden="true"></i></button>
+                        </form>
+                    </li>
+                    <?php endforeach; ?>
+                </ul>
+            </section>
         </div>
 
-        <div class="col-lg-6">
-            <div class="glass-card">
-                <div class="d-flex justify-content-between align-items-center mb-4">
-                    <h5 class="fw-800 m-0 text-uppercase small text-muted">Gestion des Services</h5>
-                    <button class="btn btn-outline-primary btn-add btn-sm" data-bs-toggle="collapse" data-bs-target="#formServ">
-                        <i class="bi bi-plus-lg"></i> Nouveau Service
-                    </button>
+        <div class="col-xl-7">
+            <section class="ax-panel">
+                <div class="ax-panel-head">
+                    <h2 class="ax-panel-title"><i class="bi bi-layers" aria-hidden="true"></i> Types de service</h2>
+                    <span class="ax-count"><?= count($services) ?></span>
                 </div>
-
-                <div class="collapse mb-4" id="formServ">
-                    <form action="<?= APP_URL ?>/actions/admin/manage_categorie.php" method="POST" class="p-3 bg-light rounded-4">
-                        <?= csrfField() ?>
-                        <input type="hidden" name="action" value="add_service">
-                        <select name="id_categorie" class="form-select mb-2 border-0 shadow-sm" required>
-                            <option value="">Sélectionner Catégorie...</option>
+                <form action="<?= APP_URL ?>/actions/admin/manage_categorie.php" method="POST" class="ax-inline-form ax-form">
+                    <?= csrfField() ?>
+                    <input type="hidden" name="action" value="add_service">
+                    <div class="ax-fixed-cat">
+                        <label class="visually-hidden" for="catSvc">Catégorie</label>
+                        <select name="id_categorie" id="catSvc" class="form-select" required>
+                            <option value="">Catégorie</option>
                             <?php foreach ($categories as $c): ?>
-                                <option value="<?= $c['id_categorie'] ?>"><?= e($c['nom_categorie']) ?></option>
+                                <option value="<?= (int)$c['id_categorie'] ?>"><?= e($c['nom_categorie']) ?></option>
                             <?php endforeach; ?>
                         </select>
-                        <div class="d-flex gap-2">
-                            <input type="text" name="nom_service" class="form-control border-0 shadow-sm" placeholder="Nom du service..." required>
-                            <button class="btn btn-primary rounded-3">Ajouter</button>
-                        </div>
-                    </form>
-                </div>
-
-                <div style="max-height: 400px; overflow-y: auto;">
-                    <?php foreach ($services as $sv): ?>
-                    <div class="action-list-item">
-                        <div>
-                            <span class="fw-700"><?= e($sv['nom_service']) ?></span>
-                            <span class="badge bg-white text-muted ms-2 border fw-600"><?= e($sv['nom_categorie']) ?></span>
-                        </div>
-                        <form action="<?= APP_URL ?>/actions/admin/manage_categorie.php" method="POST" onsubmit="return confirm('Supprimer ce service ?')">
-                            <?= csrfField() ?>
-                            <input type="hidden" name="action" value="delete_service">
-                            <input type="hidden" name="id_service" value="<?= $sv['id_service'] ?>">
-                            <button class="btn border-0 text-muted"><i class="bi bi-trash"></i></button>
-                        </form>
                     </div>
+                    <div class="flex-grow-1 min-w-0">
+                        <label class="visually-hidden" for="nomSvc">Nom du service</label>
+                        <input type="text" name="nom_service" id="nomSvc" class="form-control" placeholder="Nouveau type de service" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary ax-act">Ajouter</button>
+                </form>
+                <div class="ax-svc-groups">
+                    <?php foreach ($svcParCat as $cat => $items): ?>
+                        <div class="ax-svc-group">
+                            <h3><?= e($cat) ?></h3>
+                            <ul>
+                                <?php foreach ($items as $sv): ?>
+                                <li class="ax-tag">
+                                    <?= e($sv['nom_service']) ?>
+                                    <form action="<?= APP_URL ?>/actions/admin/manage_categorie.php" method="POST" class="d-inline m-0" onsubmit="return confirm('Supprimer le service <?= e(addslashes($sv['nom_service'])) ?> ?')">
+                                        <?= csrfField() ?>
+                                        <input type="hidden" name="action" value="delete_service">
+                                        <input type="hidden" name="id_service" value="<?= (int)$sv['id_service'] ?>">
+                                        <button type="submit" aria-label="Supprimer le service <?= e($sv['nom_service']) ?>"><i class="bi bi-x" aria-hidden="true"></i></button>
+                                    </form>
+                                </li>
+                                <?php endforeach; ?>
+                            </ul>
+                        </div>
                     <?php endforeach; ?>
                 </div>
-            </div>
-        </div>
-
-        <div class="col-12">
-            <div class="glass-card">
-                <h5 class="fw-800 mb-4">Dernières Prestations Reçues</h5>
-                <div class="table-responsive">
-                    <table class="table table-custom align-middle">
-                        <thead>
-                            <tr>
-                                <th>Prestation</th>
-                                <th>Prestataire</th>
-                                <th>Prix</th>
-                                <th class="text-end">Détails</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <?php foreach ($offres as $o): ?>
-                            <tr>
-                                <td>
-                                    <div class="fw-700"><?= e($o['titre_prestation']) ?></div>
-                                    <div class="small text-muted"><?= e($o['nom_service']) ?></div>
-                                </td>
-                                <td>
-                                    <div class="d-flex align-items-center">
-                                        <div class="bg-light rounded-circle p-2 me-2" style="width:32px; height:32px; display:flex; align-items:center; justify-content:center; font-size: 10px; font-weight:800;"><?= e(mb_strtoupper(mb_substr($o['prenom_utilisateur'], 0, 1))) ?></div>
-                                        <span class="small fw-600"><?= e($o['prenom_utilisateur']) ?></span>
-                                    </div>
-                                </td>
-                                <td><span class="fw-800"><?= formatMontant($o['prix_prestation']) ?></span> <small>CFA</small></td>
-                                <td class="text-end">
-                                    <a href="details_prestation.php?id=<?= $o['id_prestation'] ?>" class="btn btn-light rounded-pill px-3 btn-sm fw-600 border">Voir</a>
-                                </td>
-                            </tr>
-                            <?php endforeach; ?>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
+            </section>
         </div>
     </div>
-</div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <section class="ax-panel">
+        <div class="ax-panel-head">
+            <h2 class="ax-panel-title"><i class="bi bi-megaphone" aria-hidden="true"></i> Dernières offres publiées</h2>
+        </div>
+        <div class="table-responsive">
+            <table class="ax-table is-stack">
+                <thead>
+                    <tr><th>Offre</th><th>Prestataire</th><th>Prix</th><th>État</th><th class="text-end"><span class="visually-hidden">Détails</span></th></tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($offres as $o): $prix = (float)($o['prix_prestation'] ?? 0); ?>
+                    <tr>
+                        <td><strong class="d-block text-dark"><?= e($o['titre_prestation']) ?></strong><small class="text-body-secondary"><?= e($o['nom_service']) ?></small></td>
+                        <td>
+                            <div class="ax-who">
+                                <span class="ax-av" aria-hidden="true"><?= e(mb_strtoupper(mb_substr((string)$o['prenom_utilisateur'], 0, 1))) ?></span>
+                                <span class="fw-semibold"><?= e($o['prenom_utilisateur'] . ' ' . $o['nom_utilisateur']) ?></span>
+                            </div>
+                        </td>
+                        <td class="text-nowrap"><?= $prix > 0 ? '<strong>' . formatMontant($prix) . '</strong> <small class="text-body-secondary">FCFA</small>' : '<span class="text-body-secondary">Sur devis</span>' ?></td>
+                        <td><span class="ax-pill <?= $o['est_active'] ? 'is-ok' : '' ?>"><?= $o['est_active'] ? 'En ligne' : 'Hors ligne' ?></span></td>
+                        <td class="text-end"><a href="details_prestation.php?id=<?= (int)$o['id_prestation'] ?>" class="btn btn-light ax-act border">Voir</a></td>
+                    </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<script>
+(function () {
+    const input = document.getElementById('iconeCat'), preview = document.getElementById('iconPreview');
+    input.addEventListener('input', () => {
+        const v = input.value.trim();
+        preview.className = 'bi ' + (/^bi-[a-z0-9-]{1,40}$/.test(v) ? v : 'bi-tag');
+    });
+})();
+</script>
 </body>
 </html>

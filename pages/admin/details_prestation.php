@@ -16,8 +16,8 @@ if (!$id_prestation) {
 }
 
 $stmt = $db->prepare("
-    SELECT p.*, s.nom_service, c.nom_categorie, 
-           u.nom_utilisateur, u.prenom_utilisateur, u.email_utilisateur, u.num_utilisateur,
+    SELECT p.*, s.nom_service, c.nom_categorie, c.icone_categorie, 
+           u.nom_utilisateur, u.prenom_utilisateur, u.email_utilisateur, u.num_utilisateur, u.est_valide,
            q.nom_quartier
     FROM Prestation p
     JOIN Service s ON s.id_service = p.id_service
@@ -33,224 +33,90 @@ if (!$prestation) {
     setFlash('error', 'Prestation introuvable.');
     redirect('/pages/admin/categories.php');
 }
+
+// Activité de l'offre : commandes et avis
+$act = $db->prepare("
+    SELECT COUNT(c.id_commande) AS nb_commandes,
+           COALESCE(SUM(c.statut = " . STATUT_TERMINEE . "), 0) AS nb_terminees,
+           AVG(a.note) AS moyenne, COUNT(a.id_avis) AS nb_avis
+    FROM cibler ci
+    JOIN Commande c ON c.id_commande = ci.id_commande
+    LEFT JOIN Avis a ON a.id_commande = c.id_commande
+    WHERE ci.id_prestation = ?
+");
+$act->execute([$id_prestation]);
+$activite = $act->fetch();
+
+$mois = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+$ts = strtotime($prestation['datecrea_prestation']);
+$publiee = date('j', $ts) . ' ' . $mois[(int)date('n', $ts) - 1] . ' ' . date('Y', $ts);
+$prix = (float)($prestation['prix_prestation'] ?? 0);
+$nomPresta = $prestation['prenom_utilisateur'] . ' ' . $prestation['nom_utilisateur'];
 ?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <title>Détails Prestation #<?= $id_prestation ?> — <?= APP_NAME ?></title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <link rel="stylesheet" href="<?= APP_URL ?>/assets/css/nexora.css">
-    <style>
-        :root {
-            --sidebar-bg: #1e293b;
-            --main-bg: #f8fafc;
-            --accent: #4f46e5;
-            --font-main: 'Plus Jakarta Sans', sans-serif;
-        }
-
-        body { 
-            background-color: var(--main-bg); 
-            font-family: var(--font-main); 
-            color: #1e293b;
-        }
-
-        /* SIDEBAR (Inchangée selon ta demande) */
-
-        /* NOUVEAU DESIGN DU CONTENU */
-        .page-header { margin-bottom: 2rem; }
-        
-        .custom-card {
-            background: white; 
-            border-radius: 1.5rem; 
-            border: 1px solid rgba(0,0,0,0.05);
-            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.04);
-            padding: 2rem;
-            margin-bottom: 1.5rem;
-        }
-
-        .info-label {
-            font-size: 0.75rem;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            color: #64748b;
-            font-weight: 700;
-            margin-bottom: 0.5rem;
-        }
-
-        .info-value {
-            font-size: 1rem;
-            font-weight: 500;
-            color: #0f172a;
-        }
-
-        .price-tag {
-            font-size: 2rem;
-            font-weight: 800;
-            color: var(--accent);
-            letter-spacing: -1px;
-        }
-
-        .category-badge {
-            background: #eef2ff;
-            color: var(--accent);
-            padding: 0.5rem 1rem;
-            border-radius: 12px;
-            font-weight: 700;
-            font-size: 0.85rem;
-            display: inline-block;
-        }
-
-        .img-placeholder {
-            background: #f1f5f9;
-            border-radius: 1rem;
-            aspect-ratio: 16/9;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border: 2px dashed #cbd5e1;
-            color: #94a3b8;
-        }
-
-        .avatar-circle {
-            width: 70px; height: 70px;
-            background: var(--accent);
-            color: white;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.5rem;
-            font-weight: 800;
-            margin: 0 auto 1rem;
-        }
-
-        .btn-pill {
-            border-radius: 12px;
-            padding: 0.6rem 1.5rem;
-            font-weight: 700;
-            transition: all 0.3s;
-        }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><?= e($prestation['titre_prestation']) ?> — <?= e(APP_NAME) ?></title>
+<?php $extraCss = ['app.css']; require __DIR__ . '/../../includes/head_assets.php'; ?>
 </head>
-<body>
+<body class="ax-admin">
 
-<?php $adminActive = 'users'; require __DIR__ . '/../../includes/admin_nav.php'; ?>
+<?php $adminActive = 'categories'; require __DIR__ . '/../../includes/admin_nav.php'; ?>
 
-<div class="main-wrapper">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <a href="categories.php" class="text-decoration-none text-muted fw-600">
-                <i class="bi bi-chevron-left"></i> Retour
-            </a>
-            <h2 class="fw-800 mt-2 mb-0">Détails de l'offre</h2>
+<main class="main-wrapper">
+    <a href="categories.php" class="ax-back"><i class="bi bi-arrow-left" aria-hidden="true"></i> Catégories et offres</a>
+    <?= flashHtml() ?>
+
+    <div class="row g-3 align-items-start">
+        <div class="col-xl-8">
+            <article class="ax-panel">
+                <div class="ax-offer-head">
+                    <div class="sv-card-top mb-0">
+                        <span class="sv-ico" aria-hidden="true"><i class="bi <?= e($prestation['icone_categorie'] ?: 'bi-tag') ?>"></i></span>
+                        <div class="sv-cat"><?= e($prestation['nom_categorie']) ?><small><?= e($prestation['nom_service']) ?></small></div>
+                        <span class="ax-pill ms-auto <?= $prestation['est_active'] ? 'is-ok' : '' ?>"><?= $prestation['est_active'] ? 'En ligne' : 'Hors ligne' ?></span>
+                    </div>
+                    <h1 class="ax-title mt-3 mb-2"><?= e($prestation['titre_prestation']) ?></h1>
+                    <p class="ax-sub m-0">Publiée le <?= $publiee ?>, réf. <?= (int)$prestation['id_prestation'] ?></p>
+                </div>
+                <div class="ax-panel-body">
+                    <h2 class="ax-label">Description</h2>
+                    <?php if (trim((string)$prestation['description_prestation']) !== ''): ?>
+                        <p class="ax-prose"><?= nl2br(e($prestation['description_prestation'])) ?></p>
+                    <?php else: ?>
+                        <p class="text-body-secondary fst-italic">Le prestataire n'a pas écrit de description.</p>
+                    <?php endif; ?>
+                </div>
+                <dl class="ax-facts">
+                    <div><dt>Prix</dt><dd class="ax-facts-price"><?= $prix > 0 ? formatMontant($prix) . ' <small>FCFA</small>' : 'Sur devis' ?></dd></div>
+                    <div><dt>Commandes</dt><dd><?= (int)$activite['nb_commandes'] ?> <small>dont <?= (int)$activite['nb_terminees'] ?> terminée<?= $activite['nb_terminees'] > 1 ? 's' : '' ?></small></dd></div>
+                    <div><dt>Note</dt><dd><?= $activite['nb_avis'] ? number_format((float)$activite['moyenne'], 1, ',', '') . ' <small>/ 5, ' . (int)$activite['nb_avis'] . ' avis</small>' : '<small>Pas encore d\'avis</small>' ?></dd></div>
+                </dl>
+            </article>
         </div>
-        <div class="d-flex gap-2">
-            <button class="btn btn-outline-danger btn-pill">Supprimer</button>
-            <button class="btn btn-primary btn-pill px-4 shadow-sm">Valider la prestation</button>
-        </div>
+
+        <aside class="col-xl-4">
+            <section class="ax-id ax-id-compact">
+                <span class="ax-id-av" aria-hidden="true"><?= e(initials($nomPresta)) ?></span>
+                <div class="min-w-0">
+                    <h2 class="ax-id-name"><?= e($nomPresta) ?></h2>
+                    <div class="ax-id-tags">
+                        <span class="ax-id-tag">Prestataire</span>
+                        <span class="ax-id-tag <?= $prestation['est_valide'] ? 'is-ok' : 'is-wait' ?>"><?= $prestation['est_valide'] ? 'Compte validé' : 'À valider' ?></span>
+                    </div>
+                </div>
+                <div class="ax-id-contact">
+                    <span class="text-break"><i class="bi bi-envelope" aria-hidden="true"></i><?= e($prestation['email_utilisateur']) ?></span>
+                    <span><i class="bi bi-telephone" aria-hidden="true"></i><?= e($prestation['num_utilisateur'] ?: 'Non renseigné') ?></span>
+                    <span><i class="bi bi-geo-alt" aria-hidden="true"></i><?= e($prestation['nom_quartier'] ?? 'Quartier non précisé') ?></span>
+                </div>
+                <a href="<?= APP_URL ?>/pages/admin/users.php?q=<?= rawurlencode($prestation['email_utilisateur']) ?>" class="ax-wallet-btn">Voir le compte <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+            </section>
+        </aside>
     </div>
-
-    <div class="row">
-        <div class="col-lg-8">
-            <div class="custom-card">
-                <div class="mb-4">
-                    <div class="category-badge mb-3">
-                        <?= e($prestation['nom_categorie']) ?> &bull; <?= e($prestation['nom_service']) ?>
-                    </div>
-                    <h1 class="fw-800 mb-2" style="font-size: 2.25rem; letter-spacing: -1px;"><?= e($prestation['titre_prestation']) ?></h1>
-                    <div class="text-muted"><i class="bi bi-calendar-event me-2"></i> Publiée le 04 Avril 2026</div>
-                </div>
-
-                <div class="mb-5">
-                    <div class="info-label">Description du service</div>
-                    <p class="info-value text-muted" style="line-height: 1.8; font-size: 1.05rem;">
-                        <?= nl2br(e($prestation['description_prestation'])) ?>
-                    </p>
-                </div>
-
-                <div class="row g-4 pt-4 border-top">
-                    <div class="col-md-6">
-                        <div class="info-label">Localisation</div>
-                        <div class="info-value d-flex align-items-center">
-                            <i class="bi bi-geo-alt-fill text-danger me-2 fs-5"></i>
-                            <?= e($prestation['nom_quartier'] ?? 'Abidjan, Côte d\'Ivoire') ?>
-                        </div>
-                    </div>
-                    <div class="col-md-6 text-md-end">
-                        <div class="info-label">Prix de la prestation</div>
-                        <div class="price-tag">
-                            <?= number_format($prestation['prix_prestation'], 0, ',', ' ') ?> 
-                            <span style="font-size: 1.2rem; font-weight: 600;">FCFA</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="custom-card">
-                <h5 class="fw-800 mb-4">Galerie photos</h5>
-                <div class="row g-3">
-                    <div class="col-md-6">
-                        <div class="img-placeholder">
-                            <i class="bi bi-images fs-1"></i>
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="img-placeholder">
-                            <i class="bi bi-images fs-1"></i>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-lg-4">
-            <div class="custom-card text-center">
-                <div class="info-label mb-4">Informations Prestataire</div>
-                <div class="avatar-circle">
-                    <?= e(mb_strtoupper(mb_substr($prestation['prenom_utilisateur'], 0, 1))) ?>
-                </div>
-                <h4 class="fw-800 mb-1"><?= e($prestation['prenom_utilisateur']) ?> <?= e($prestation['nom_utilisateur']) ?></h4>
-                <div class="badge bg-success-subtle text-success px-3 py-2 rounded-pill mb-4" style="font-size: 0.7rem;">
-                    <i class="bi bi-patch-check-fill"></i> COMPTE VÉRIFIÉ
-                </div>
-
-                <div class="text-start space-y-3">
-                    <div class="mb-3">
-                        <div class="info-label">Email Professionnel</div>
-                        <div class="info-value text-truncate"><?= e($prestation['email_utilisateur']) ?></div>
-                    </div>
-                    <div class="mb-3">
-                        <div class="info-label">Numéro de téléphone</div>
-                        <div class="info-value"><?= e($prestation['num_utilisateur'] ?? 'Non renseigné') ?></div>
-                    </div>
-                </div>
-
-                <a href="<?= APP_URL ?>/pages/admin/users.php?q=<?= rawurlencode($prestation['email_utilisateur']) ?>" class="btn btn-light w-100 btn-pill mt-3">
-                    Voir le profil complet
-                </a>
-            </div>
-
-            <div class="custom-card bg-primary text-white">
-                <h6 class="fw-700 mb-3">Statut de l'offre</h6>
-                <div class="d-flex align-items-center gap-2 mb-3">
-                    <div class="bg-white bg-opacity-25 p-2 rounded-3">
-                        <i class="bi bi-hourglass-split fs-4"></i>
-                    </div>
-                    <div>
-                        <div class="small opacity-75">État actuel</div>
-                        <div class="fw-bold">En attente de revue</div>
-                    </div>
-                </div>
-                <p class="small opacity-75">Cette offre ne sera visible sur la plateforme qu'après validation par un administrateur.</p>
-            </div>
-        </div>
-    </div>
-</div>
+</main>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>

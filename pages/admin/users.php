@@ -32,180 +32,106 @@ $sql .= " ORDER BY u.id_utilisateur DESC";
 $stmt = $db->prepare($sql); 
 $stmt->execute($params);
 $users = $stmt->fetchAll();
+$nb = count($users);
+$filtre = $search !== '' || $rRole !== '' || $valide !== -1;
+$returnQuery = $_SERVER['QUERY_STRING'] ?? '';
 ?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gestion Utilisateurs — <?= APP_NAME ?></title>
-    
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <link rel="stylesheet" href="<?= APP_URL ?>/assets/css/nexora.css">
-    
-    <style>
-        :root {
-            --sidebar-bg: #1e293b;
-            --main-bg: #f1f5f9;
-            --accent: #4f46e5;
-            --font-main: 'Plus Jakarta Sans', sans-serif; /* Définition de la police */
-        }
-
-        body { 
-            background-color: var(--main-bg); 
-            font-family: var(--font-main); /* Application ici */
-            margin: 0; 
-            color: #1e293b;
-        }
-        
-        /* Correction pour les titres et éléments de formulaire */
-        h1, h2, h3, h4, h5, h6, .fw-bold, .btn, .form-control, .form-select {
-            font-family: var(--font-main);
-        }
-
-        .page-header { margin-bottom: 2rem; }
-        .page-title { font-size: 1.75rem; font-weight: 800; color: #0f172a; margin: 0; letter-spacing: -0.025em; }
-
-        .custom-card {
-            background: white; border-radius: 1.25rem; border: none;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.1); overflow: hidden;
-        }
-
-        .avatar-ui {
-            width: 40px; height: 40px; border-radius: 10px;
-            background: #eef2ff; color: var(--accent);
-            display: flex; align-items: center; justify-content: center;
-            font-weight: 700; font-size: 0.85rem;
-        }
-
-        .table thead th {
-            background: #f8fafc; border-bottom: 1px solid #f1f5f9;
-            color: #64748b; font-size: 0.75rem; text-transform: uppercase;
-            letter-spacing: 0.05em; padding: 1rem 1.5rem; font-weight: 700;
-        }
-        
-        .table tbody td { padding: 1rem 1.5rem; vertical-align: middle; }
-
-        .badge-pill-custom {
-            padding: 0.4rem 0.8rem; border-radius: 50px; font-size: 0.75rem; font-weight: 600;
-        }
-        
-        .bg-status-valide { background: #dcfce7; color: #15803d; }
-        .bg-status-attente { background: #fef3c7; color: #b45309; }
-
-        .filter-container {
-            background: white; border-radius: 1rem; padding: 1.25rem;
-            box-shadow: 0 1px 2px rgba(0,0,0,0.05); margin-bottom: 1.5rem;
-        }
-
-        .btn-action {
-            width: 34px; height: 34px; border-radius: 8px;
-            display: inline-flex; align-items: center; justify-content: center;
-            border: none; transition: 0.2s;
-        }
-        .btn-validate { background: #dcfce7; color: #166534; }
-        .btn-delete { background: #fee2e2; color: #991b1b; }
-    </style>
+    <title>Utilisateurs — <?= e(APP_NAME) ?></title>
+<?php $extraCss = ['app.css']; require __DIR__ . '/../../includes/head_assets.php'; ?>
 </head>
-<body>
+<body class="ax-admin">
 
 <?php $adminActive = 'users'; require __DIR__ . '/../../includes/admin_nav.php'; ?>
 
 <main class="main-wrapper">
-    <header class="page-header">
-        <h1 class="page-title">Utilisateurs</h1>
-        <p class="text-muted m-0"><?= count($users) ?> membres au total</p>
+    <header class="ax-head">
+        <div>
+            <h1 class="ax-title">Utilisateurs</h1>
+            <p class="ax-sub"><?= $nb ?> compte<?= $nb > 1 ? 's' : '' ?><?= $filtre ? ' correspondant' . ($nb > 1 ? 's' : '') . ' aux filtres' : ' au total' ?>.</p>
+        </div>
     </header>
 
     <?= flashHtml() ?>
 
-    <div class="filter-container">
-        <form method="GET" class="row g-3">
-            <div class="col-lg-4">
-                <input type="text" name="q" class="form-control" placeholder="Rechercher un nom ou email..." value="<?= e($search) ?>">
+    <section class="ax-panel">
+        <form method="GET" class="ax-filters" role="search">
+            <div class="ax-grow position-relative">
+                <label for="q" class="visually-hidden">Rechercher</label>
+                <input type="search" name="q" id="q" class="form-control" placeholder="Nom, prénom ou e-mail" value="<?= e($search) ?>">
             </div>
-            <div class="col-lg-3">
-                <select name="role" class="form-select">
+            <div class="ax-fixed">
+                <label for="role" class="visually-hidden">Rôle</label>
+                <select name="role" id="role" class="form-select">
                     <option value="">Tous les rôles</option>
                     <option value="client" <?= $rRole === 'client' ? 'selected' : '' ?>>Clients</option>
                     <option value="prestataire" <?= $rRole === 'prestataire' ? 'selected' : '' ?>>Prestataires</option>
                 </select>
             </div>
-            <div class="col-lg-3">
-                <select name="valide" class="form-select">
+            <div class="ax-fixed">
+                <label for="valide" class="visually-hidden">Statut</label>
+                <select name="valide" id="valide" class="form-select">
                     <option value="-1">Tous les statuts</option>
-                    <option value="0" <?= $valide === 0 ? 'selected' : '' ?>>En attente</option>
+                    <option value="0" <?= $valide === 0 ? 'selected' : '' ?>>À valider</option>
                     <option value="1" <?= $valide === 1 ? 'selected' : '' ?>>Validés</option>
                 </select>
             </div>
-            <div class="col-lg-2">
-                <button type="submit" class="btn btn-primary w-100 rounded-3 fw-600">Filtrer</button>
-            </div>
+            <button type="submit" class="btn btn-primary ax-btn">Filtrer</button>
+            <?php if ($filtre): ?><a href="users.php" class="ax-link align-self-center">Effacer</a><?php endif; ?>
         </form>
-    </div>
 
-    <div class="custom-card">
+        <?php if (!$users): ?>
+            <div class="ax-empty">
+                <div class="ax-empty-ico" aria-hidden="true"><i class="bi bi-search"></i></div>
+                <h3>Aucun compte trouvé</h3>
+                <p>Essayez un autre nom ou retirez un filtre.</p>
+            </div>
+        <?php else: ?>
         <div class="table-responsive">
-            <table class="table align-middle mb-0">
+            <table class="ax-table is-stack">
                 <thead>
-                    <tr>
-                        <th>Utilisateur</th>
-                        <th>Coordonnées</th>
-                        <th>Rôle</th>
-                        <th>Statut</th>
-                        <th class="text-end pe-4">Actions</th>
-                    </tr>
+                    <tr><th>Utilisateur</th><th>Contact</th><th>Rôle</th><th>Statut</th><th class="text-end">Actions</th></tr>
                 </thead>
                 <tbody>
-                    <?php foreach ($users as $u): ?>
+                    <?php foreach ($users as $u): $nom = $u['prenom_utilisateur'] . ' ' . $u['nom_utilisateur']; ?>
                     <tr>
-                        <td class="ps-4">
-                            <div class="d-flex align-items-center gap-3">
-                                <div class="avatar-ui"><?= initials($u['prenom_utilisateur'].' '.$u['nom_utilisateur']) ?></div>
-                                <div>
-                                    <div class="fw-700 text-dark"><?= e($u['prenom_utilisateur'].' '.$u['nom_utilisateur']) ?></div>
-                                    <div class="text-muted small">ID: #<?= $u['id_utilisateur'] ?></div>
-                                </div>
+                        <td>
+                            <div class="ax-who">
+                                <span class="ax-av <?= $u['est_prestataire'] ? '' : 'is-indigo' ?>" aria-hidden="true"><?= e(initials($nom)) ?></span>
+                                <div class="min-w-0"><strong><?= e($nom) ?></strong><small>n° <?= (int)$u['id_utilisateur'] ?><?= !empty($u['nom_quartier']) ? ', ' . e($u['nom_quartier']) : '' ?></small></div>
                             </div>
                         </td>
                         <td>
-                            <div class="small fw-500"><?= e($u['email_utilisateur']) ?></div>
-                            <div class="text-muted small"><?= e($u['num_utilisateur']) ?></div>
+                            <div class="fw-semibold text-break"><?= e($u['email_utilisateur']) ?></div>
+                            <small class="text-body-secondary"><?= e($u['num_utilisateur'] ?: 'Pas de téléphone') ?></small>
                         </td>
-                        <td>
-                            <span class="badge <?= $u['est_admin'] ? 'bg-dark' : ($u['est_prestataire'] ? 'bg-info bg-opacity-10 text-info' : 'bg-light text-muted') ?> px-2">
-                                <?= $u['est_admin'] ? 'Admin' : ($u['est_prestataire'] ? 'Prestataire' : 'Client') ?>
-                            </span>
-                        </td>
+                        <td><?= $u['est_admin'] ? '<span class="ax-pill is-night">Admin</span>' : ($u['est_prestataire'] ? 'Prestataire' : 'Client') ?></td>
                         <td>
                             <?php if ($u['est_prestataire']): ?>
-                                <span class="badge-pill-custom <?= $u['est_valide'] ? 'bg-status-valide' : 'bg-status-attente' ?>">
-                                    <?= $u['est_valide'] ? 'Vérifié' : 'À valider' ?>
-                                </span>
+                                <span class="ax-pill <?= $u['est_valide'] ? 'is-ok' : 'is-wait' ?>"><i class="bi <?= $u['est_valide'] ? 'bi-patch-check-fill' : 'bi-hourglass-split' ?>" aria-hidden="true"></i> <?= $u['est_valide'] ? 'Validé' : 'À valider' ?></span>
                             <?php else: ?>
-                                <span class="text-muted small">Actif</span>
+                                <span class="ax-pill">Actif</span>
                             <?php endif; ?>
                         </td>
-                        <td class="text-end pe-4">
-                            <div class="d-flex justify-content-end gap-2">
+                        <td class="text-end">
+                            <div class="d-inline-flex justify-content-end gap-2">
                                 <?php if ($u['est_prestataire'] && !$u['est_valide']): ?>
-                                    <form action="<?= APP_URL ?>/actions/admin/validate_provider.php" method="POST">
+                                    <form action="<?= APP_URL ?>/actions/admin/validate_provider.php" method="POST" class="m-0">
                                         <?= csrfField() ?>
-                                        <input type="hidden" name="return_query" value="<?= e($_SERVER['QUERY_STRING'] ?? '') ?>">
-                                        <input type="hidden" name="user_id" value="<?= $u['id_utilisateur'] ?>">
-                                        <button type="submit" class="btn-action btn-validate"><i class="bi bi-check-lg"></i></button>
+                                        <input type="hidden" name="return_query" value="<?= e($returnQuery) ?>">
+                                        <input type="hidden" name="user_id" value="<?= (int)$u['id_utilisateur'] ?>">
+                                        <button type="submit" class="btn btn-primary ax-act"><i class="bi bi-check-lg" aria-hidden="true"></i> Valider</button>
                                     </form>
                                 <?php endif; ?>
                                 <?php if (!$u['est_admin']): ?>
-                                    <form action="<?= APP_URL ?>/actions/admin/delete_user.php" method="POST" onsubmit="return confirm('Supprimer cet utilisateur ?')">
+                                    <form action="<?= APP_URL ?>/actions/admin/delete_user.php" method="POST" class="m-0" onsubmit="return confirm('Supprimer le compte de <?= e(addslashes($nom)) ?> ? Cette action est définitive.')">
                                         <input type="hidden" name="csrf_token" value="<?= csrfToken() ?>">
-                                        <input type="hidden" name="user_id" value="<?= $u['id_utilisateur'] ?>">
-                                        <button type="submit" class="btn-action btn-delete"><i class="bi bi-trash"></i></button>
+                                        <input type="hidden" name="user_id" value="<?= (int)$u['id_utilisateur'] ?>">
+                                        <button type="submit" class="ax-icon-btn is-danger" aria-label="Supprimer le compte de <?= e($nom) ?>"><i class="bi bi-trash3" aria-hidden="true"></i></button>
                                     </form>
                                 <?php endif; ?>
                             </div>
@@ -215,7 +141,8 @@ $users = $stmt->fetchAll();
                 </tbody>
             </table>
         </div>
-    </div>
+        <?php endif; ?>
+    </section>
 </main>
 
 </body>

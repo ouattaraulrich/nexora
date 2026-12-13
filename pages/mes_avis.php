@@ -21,63 +21,91 @@ $query = "SELECT a.*, c.date_commande, p.titre_prestation, u.nom_utilisateur, u.
 $stmt = $db->prepare($query);
 $stmt->execute([$userId]);
 $avisListe = $stmt->fetchAll();
-?>
 
+$nbAvis = count($avisListe);
+$repartition = array_fill(1, 5, 0);
+foreach ($avisListe as $a) {
+    $n = max(1, min(5, (int)$a['note']));
+    $repartition[$n]++;
+}
+$moyenne = $nbAvis ? array_sum(array_column($avisListe, 'note')) / $nbAvis : 0;
+$jolis = [5 => 'Excellent', 4 => 'Très bien', 3 => 'Correct', 2 => 'Décevant', 1 => 'Mauvais'];
+?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <title>Mes Avis — Nexora</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <link rel="stylesheet" href="<?= APP_URL ?>/assets/css/nexora.css">
-    <style>
-        body { background: #f8fafc; font-family: 'Plus Jakarta Sans', sans-serif; }
-        .avis-card { background: white; border-radius: 20px; border: 1px solid #f1f5f9; padding: 1.5rem; margin-bottom: 1rem; }
-        .star-active { color: #f59e0b; }
-        .star-inactive { color: #e2e8f0; }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mes avis — <?= e(APP_NAME) ?></title>
+<?php $extraCss = ['app.css']; require __DIR__ . '/../includes/head_assets.php'; ?>
 </head>
 <body>
-
 <?php include __DIR__ . '/../includes/navbar.php'; ?>
 
-<div class="container py-5">
-    <h2 class="fw-800 mb-4">Ce que vos clients disent de vous</h2>
+<main class="container ax-main">
+    <a href="<?= APP_URL ?>/pages/dashboard.php" class="ax-back"><i class="bi bi-arrow-left" aria-hidden="true"></i> Tableau de bord</a>
+    <?= flashHtml() ?>
 
-    <?php if (empty($avisListe)): ?>
-        <div class="text-center py-5">
-            <i class="bi bi-chat-left-dots fs-1 text-muted"></i>
-            <p class="text-muted mt-3">Vous n'avez pas encore reçu d'avis.</p>
+    <header class="ax-head">
+        <div>
+            <h1 class="ax-title">Mes avis</h1>
+            <p class="ax-sub">Après chaque mission terminée, le client peut vous noter. Ces notes apparaissent sur vos offres dans le catalogue.</p>
+        </div>
+    </header>
+
+    <?php if (!$nbAvis): ?>
+        <div class="ax-panel">
+            <div class="ax-empty">
+                <div class="ax-empty-ico" aria-hidden="true"><i class="bi bi-star"></i></div>
+                <h3>Pas encore d'avis</h3>
+                <p>Terminez une première mission : votre client pourra alors laisser une note et un commentaire.</p>
+            </div>
         </div>
     <?php else: ?>
-        <div class="row">
-            <?php foreach ($avisListe as $a): ?>
-                <div class="col-md-6">
-                    <div class="avis-card shadow-sm">
-                        <div class="d-flex justify-content-between align-items-start mb-2">
-                            <div>
-                                <h6 class="fw-800 m-0"><?= e($a['prenom_utilisateur'] . ' ' . $a['nom_utilisateur']) ?></h6>
-                                <small class="text-primary fw-600"><?= e($a['titre_prestation']) ?></small>
-                            </div>
-                            <div class="text-end">
-                                <?php for($i=1; $i<=5; $i++): ?>
-                                    <i class="bi bi-star-fill <?= $i <= $a['note'] ? 'star-active' : 'star-inactive' ?>"></i>
-                                <?php endfor; ?>
-                            </div>
-                        </div>
-                        <p class="text-muted small mt-3 italic">"<?= e($a['commentaire']) ?>"</p>
-                        <hr class="opacity-05">
-                        <small class="text-muted" style="font-size: 0.7rem;">Le <?= date('d/m/Y', strtotime($a['date_avis'])) ?></small>
-                    </div>
+        <section class="ax-score" aria-label="Note moyenne">
+            <div>
+                <div class="ax-score-big"><?= number_format($moyenne, 1, ',', '') ?><small>/5</small></div>
+                <div class="ax-stars mt-2" aria-hidden="true">
+                    <?php for ($i = 1; $i <= 5; $i++): ?><i class="bi bi-star-fill <?= $i <= round($moyenne) ? '' : 'is-off' ?>"></i><?php endfor; ?>
                 </div>
+                <div class="ax-hint"><?= $nbAvis ?> avis</div>
+            </div>
+            <div class="ax-bars">
+                <?php for ($n = 5; $n >= 1; $n--): $pct = $nbAvis ? round($repartition[$n] * 100 / $nbAvis) : 0; ?>
+                    <div class="ax-bar" title="<?= $repartition[$n] ?> avis à <?= $n ?> étoile<?= $n > 1 ? 's' : '' ?>">
+                        <span><?= $n ?></span>
+                        <span class="ax-bar-track"><span class="ax-bar-fill d-block" style="width: <?= $pct ?>%"></span></span>
+                        <span class="text-end"><?= $repartition[$n] ?></span>
+                    </div>
+                <?php endfor; ?>
+            </div>
+        </section>
+
+        <div class="ax-reviews">
+            <?php foreach ($avisListe as $a): $note = (int)$a['note']; ?>
+                <article class="ax-review">
+                    <div class="ax-review-head">
+                        <span class="ax-av" aria-hidden="true"><?= e(initials($a['prenom_utilisateur'] . ' ' . $a['nom_utilisateur'])) ?></span>
+                        <div class="min-w-0">
+                            <strong><?= e($a['prenom_utilisateur'] . ' ' . mb_substr((string)$a['nom_utilisateur'], 0, 1)) ?>.</strong>
+                            <small>le <?= date('d/m/Y', strtotime($a['date_avis'])) ?></small>
+                        </div>
+                        <span class="ax-stars" role="img" aria-label="<?= $note ?> sur 5 — <?= e($jolis[$note] ?? '') ?>">
+                            <?php for ($i = 1; $i <= 5; $i++): ?><i class="bi bi-star-fill <?= $i <= $note ? '' : 'is-off' ?>" aria-hidden="true"></i><?php endfor; ?>
+                        </span>
+                    </div>
+                    <?php if (trim((string)$a['commentaire']) !== ''): ?>
+                        <p>« <?= e($a['commentaire']) ?> »</p>
+                    <?php else: ?>
+                        <p class="text-body-secondary">Note sans commentaire.</p>
+                    <?php endif; ?>
+                    <div class="ax-review-for"><i class="bi bi-briefcase me-1" aria-hidden="true"></i><?= e($a['titre_prestation']) ?></div>
+                </article>
             <?php endforeach; ?>
         </div>
     <?php endif; ?>
-</div>
+</main>
 
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
