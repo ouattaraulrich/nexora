@@ -413,10 +413,16 @@ body:has(.nx-side) { background-color: var(--nx-paper) !important; }
     padding: .45rem .25rem; border-radius: 10px;
     color: rgba(255, 255, 255, .62); font-size: .7rem; font-weight: 600; text-decoration: none; text-align: center;
 }
-.nx-tab i { font-size: 1.2rem; line-height: 1; }
+.nx-tab i {
+    display: grid; place-items: center;
+    width: 44px; height: 28px; border-radius: 999px;
+    font-size: 1.15rem; line-height: 1;
+    transition: background-color .2s ease, color .2s ease;
+}
 .nx-tab:hover { color: #fff; }
 .nx-tab.is-active { color: #fff; }
-.nx-tab.is-active i { color: var(--nx-green); }
+/* Onglet actif : pastille verte, icône noire (contraste suffisant) */
+.nx-tab.is-active i { background: var(--nx-green); color: var(--nx-black); }
 @media (max-width: 991.98px) {
     .nx-side { display: none; }
     body:has(.nx-tabs) { padding-bottom: 84px; }

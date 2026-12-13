@@ -95,6 +95,7 @@ $prestations = $stmt->fetchAll();
         <?php endif; ?>
     </div>
 
+    <?php if ($role !== 'prestataire'): ?>
     <form method="GET" class="sv-search" role="search">
         <?php if ($catId): ?><input type="hidden" name="categorie" value="<?= $catId ?>"><?php endif; ?>
         <i class="bi bi-search" aria-hidden="true"></i>
@@ -111,16 +112,17 @@ $prestations = $stmt->fetchAll();
             </a>
         <?php endforeach; ?>
     </nav>
+    <?php endif; ?>
 
     <?php if ($prestations): ?>
     <div class="sv-grid">
         <?php foreach ($prestations as $p): $prix = (float)($p['prix_prestation'] ?? 0); ?>
-        <article class="sv-card">
+        <article class="sv-card<?= $role === 'prestataire' && empty($p['est_active']) ? ' is-off' : '' ?>">
             <div class="sv-card-top">
                 <span class="sv-ico" aria-hidden="true"><i class="bi <?= e($p['icone_categorie'] ?: 'bi-tag') ?>"></i></span>
                 <div class="sv-cat"><?= e($p['nom_categorie']) ?><small><?= e($p['nom_service']) ?></small></div>
-                <?php if ($role === 'prestataire' && empty($p['est_active'])): ?>
-                    <span class="badge bg-secondary-subtle text-secondary-emphasis sv-off">Désactivée</span>
+                <?php if ($role === 'prestataire'): ?>
+                    <span class="sv-state <?= empty($p['est_active']) ? 'is-off' : '' ?>"><?= empty($p['est_active']) ? 'Masquée' : 'En ligne' ?></span>
                 <?php endif; ?>
             </div>
 
@@ -160,7 +162,14 @@ $prestations = $stmt->fetchAll();
                         <button type="submit" class="btn btn-primary">Commander</button>
                     </form>
                 <?php elseif ($role === 'prestataire'): ?>
-                    <a href="<?= APP_URL ?>/pages/edit_prestation.php?id=<?= (int)$p['id_prestation'] ?>" class="btn btn-outline-primary">Modifier</a>
+                    <div class="sv-actions">
+                        <a href="<?= APP_URL ?>/pages/edit_prestation.php?id=<?= (int)$p['id_prestation'] ?>" class="btn btn-outline-primary">Modifier</a>
+                        <form action="<?= APP_URL ?>/actions/toggle_service.php" method="POST">
+                            <?= csrfField() ?>
+                            <input type="hidden" name="prestation_id" value="<?= (int)$p['id_prestation'] ?>">
+                            <button type="submit" class="btn btn-dark"><?= empty($p['est_active']) ? 'Remettre en ligne' : 'Masquer' ?></button>
+                        </form>
+                    </div>
                 <?php endif; ?>
             </div>
         </article>

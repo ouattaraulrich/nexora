@@ -29,7 +29,7 @@ foreach ($avisListe as $a) {
     $repartition[$n]++;
 }
 $moyenne = $nbAvis ? array_sum(array_column($avisListe, 'note')) / $nbAvis : 0;
-$jolis = [5 => 'Excellent', 4 => 'Très bien', 3 => 'Correct', 2 => 'Décevant', 1 => 'Mauvais'];
+$jolis = [5 => 'Excellent', 4 => 'Très bien', 3 => 'Satisfaisant', 2 => 'Décevant', 1 => 'À éviter'];
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -68,12 +68,12 @@ $jolis = [5 => 'Excellent', 4 => 'Très bien', 3 => 'Correct', 2 => 'Décevant',
                 <div class="ax-stars mt-2" aria-hidden="true">
                     <?php for ($i = 1; $i <= 5; $i++): ?><i class="bi bi-star-fill <?= $i <= round($moyenne) ? '' : 'is-off' ?>"></i><?php endfor; ?>
                 </div>
-                <div class="ax-hint"><?= $nbAvis ?> avis</div>
+                <div class="ax-hint">Moyenne de <?= $nbAvis ?> avis</div>
             </div>
             <div class="ax-bars">
                 <?php for ($n = 5; $n >= 1; $n--): $pct = $nbAvis ? round($repartition[$n] * 100 / $nbAvis) : 0; ?>
                     <div class="ax-bar" title="<?= $repartition[$n] ?> avis à <?= $n ?> étoile<?= $n > 1 ? 's' : '' ?>">
-                        <span><?= $n ?></span>
+                        <span><?= $n ?> étoile<?= $n > 1 ? 's' : '' ?></span>
                         <span class="ax-bar-track"><span class="ax-bar-fill d-block" style="width: <?= $pct ?>%"></span></span>
                         <span class="text-end"><?= $repartition[$n] ?></span>
                     </div>
@@ -90,10 +90,11 @@ $jolis = [5 => 'Excellent', 4 => 'Très bien', 3 => 'Correct', 2 => 'Décevant',
                             <strong><?= e($a['prenom_utilisateur'] . ' ' . mb_substr((string)$a['nom_utilisateur'], 0, 1)) ?>.</strong>
                             <small>le <?= date('d/m/Y', strtotime($a['date_avis'])) ?></small>
                         </div>
-                        <span class="ax-stars" role="img" aria-label="<?= $note ?> sur 5 — <?= e($jolis[$note] ?? '') ?>">
+                        <span class="ax-stars" aria-hidden="true">
                             <?php for ($i = 1; $i <= 5; $i++): ?><i class="bi bi-star-fill <?= $i <= $note ? '' : 'is-off' ?>" aria-hidden="true"></i><?php endfor; ?>
                         </span>
                     </div>
+                    <div class="ax-review-note"><?= $note ?> sur 5, <?= e($jolis[$note] ?? '') ?></div>
                     <?php if (trim((string)$a['commentaire']) !== ''): ?>
                         <p>« <?= e($a['commentaire']) ?> »</p>
                     <?php else: ?>
