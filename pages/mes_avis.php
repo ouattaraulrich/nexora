@@ -29,7 +29,7 @@ foreach ($avisListe as $a) {
     $repartition[$n]++;
 }
 $moyenne = $nbAvis ? array_sum(array_column($avisListe, 'note')) / $nbAvis : 0;
-$jolis = [5 => 'Excellent', 4 => 'Très bien', 3 => 'Satisfaisant', 2 => 'Décevant', 1 => 'À éviter'];
+
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -37,76 +37,49 @@ $jolis = [5 => 'Excellent', 4 => 'Très bien', 3 => 'Satisfaisant', 2 => 'Décev
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mes avis — <?= e(APP_NAME) ?></title>
-<?php $extraCss = ['app.css']; require __DIR__ . '/../includes/head_assets.php'; ?>
+<?php require __DIR__ . '/../includes/head_assets.php'; ?>
 </head>
-<body>
+<body class="mq-app">
 <?php include __DIR__ . '/../includes/navbar.php'; ?>
 
-<main class="container ax-main">
-    <a href="<?= APP_URL ?>/pages/dashboard.php" class="ax-back"><i class="bi bi-arrow-left" aria-hidden="true"></i> Tableau de bord</a>
+<main class="mq-main mq-revs-page">
     <?= flashHtml() ?>
 
-    <header class="ax-head">
+    <div class="mq-head">
         <div>
-            <h1 class="ax-title">Mes avis</h1>
-            <p class="ax-sub">Après chaque mission terminée, le client peut vous noter. Ces notes apparaissent sur vos offres dans le catalogue.</p>
+            <h1 class="mq-h1">Mes avis</h1>
+            <p class="mq-lead mq-lead-wide">Après chaque mission terminée, le client peut vous noter. Ces notes apparaissent sur vos offres<span class="mq-desk"> dans le catalogue</span>.</p>
         </div>
-    </header>
+    </div>
+
+    <section class="mq-score" aria-label="Note moyenne">
+        <div>
+            <div class="mq-score-big"><?= $nbAvis ? number_format($moyenne, 1, ',', '') : '–' ?><small>/5</small></div>
+            <p><?= $nbAvis ? 'Moyenne de ' . $nbAvis . ' avis' : 'Pas encore d\'avis' ?></p>
+        </div>
+        <ul>
+            <?php for ($n = 5; $n >= 1; $n--): $pct = $nbAvis ? round($repartition[$n] * 100 / $nbAvis) : 0; ?>
+                <li><span><?= $n ?> étoile<?= $n > 1 ? 's' : '' ?></span><span class="mq-bar"><?php if ($pct): ?><span class="<?= $n === 5 ? 'is-green' : '' ?>" style="width: <?= $pct ?>%"></span><?php endif; ?></span><span><?= $repartition[$n] ?></span></li>
+            <?php endfor; ?>
+        </ul>
+    </section>
 
     <?php if (!$nbAvis): ?>
-        <div class="ax-panel">
-            <div class="ax-empty">
-                <div class="ax-empty-ico" aria-hidden="true"><i class="bi bi-star"></i></div>
-                <h3>Pas encore d'avis</h3>
-                <p>Terminez une première mission : votre client pourra alors laisser une note et un commentaire.</p>
-            </div>
-        </div>
+        <div class="mq-panel mq-empty"><strong>Pas encore d'avis</strong>Terminez une première mission : votre client pourra alors laisser une note et un commentaire.</div>
     <?php else: ?>
-        <section class="ax-score" aria-label="Note moyenne">
-            <div>
-                <div class="ax-score-big"><?= number_format($moyenne, 1, ',', '') ?><small>/5</small></div>
-                <div class="ax-stars mt-2" aria-hidden="true">
-                    <?php for ($i = 1; $i <= 5; $i++): ?><i class="bi bi-star-fill <?= $i <= round($moyenne) ? '' : 'is-off' ?>"></i><?php endfor; ?>
-                </div>
-                <div class="ax-hint">Moyenne de <?= $nbAvis ?> avis</div>
-            </div>
-            <div class="ax-bars">
-                <?php for ($n = 5; $n >= 1; $n--): $pct = $nbAvis ? round($repartition[$n] * 100 / $nbAvis) : 0; ?>
-                    <div class="ax-bar" title="<?= $repartition[$n] ?> avis à <?= $n ?> étoile<?= $n > 1 ? 's' : '' ?>">
-                        <span><?= $n ?> étoile<?= $n > 1 ? 's' : '' ?></span>
-                        <span class="ax-bar-track"><span class="ax-bar-fill d-block" style="width: <?= $pct ?>%"></span></span>
-                        <span class="text-end"><?= $repartition[$n] ?></span>
-                    </div>
-                <?php endfor; ?>
-            </div>
-        </section>
-
-        <div class="ax-reviews">
-            <?php foreach ($avisListe as $a): $note = (int)$a['note']; ?>
-                <article class="ax-review">
-                    <div class="ax-review-head">
-                        <span class="ax-av" aria-hidden="true"><?= e(initials($a['prenom_utilisateur'] . ' ' . $a['nom_utilisateur'])) ?></span>
-                        <div class="min-w-0">
-                            <strong><?= e($a['prenom_utilisateur'] . ' ' . mb_substr((string)$a['nom_utilisateur'], 0, 1)) ?>.</strong>
-                            <small>le <?= date('d/m/Y', strtotime($a['date_avis'])) ?></small>
-                        </div>
-                        <span class="ax-stars" aria-hidden="true">
-                            <?php for ($i = 1; $i <= 5; $i++): ?><i class="bi bi-star-fill <?= $i <= $note ? '' : 'is-off' ?>" aria-hidden="true"></i><?php endfor; ?>
-                        </span>
-                    </div>
-                    <div class="ax-review-note"><?= $note ?> sur 5, <?= e($jolis[$note] ?? '') ?></div>
-                    <?php if (trim((string)$a['commentaire']) !== ''): ?>
-                        <p>« <?= e($a['commentaire']) ?> »</p>
-                    <?php else: ?>
-                        <p class="text-body-secondary">Note sans commentaire.</p>
-                    <?php endif; ?>
-                    <div class="ax-review-for"><i class="bi bi-briefcase me-1" aria-hidden="true"></i><?= e($a['titre_prestation']) ?></div>
-                </article>
-            <?php endforeach; ?>
-        </div>
+    <div class="mq-revs">
+        <?php foreach ($avisListe as $a): $note = (int)$a['note']; ?>
+            <blockquote class="mq-rev">
+                <div><strong><?= $note ?> sur 5, <?= e(MQ_NOTES[$note] ?? '') ?></strong><span><?= date('d/m/Y', strtotime($a['date_avis'])) ?></span></div>
+                <?php if (trim((string)$a['commentaire']) !== ''): ?>
+                    <p>« <?= e($a['commentaire']) ?> »</p>
+                <?php endif; ?>
+                <footer><?= e(shortName($a['prenom_utilisateur'], $a['nom_utilisateur'])) ?>, <?= e($a['titre_prestation']) ?></footer>
+            </blockquote>
+        <?php endforeach; ?>
+    </div>
     <?php endif; ?>
 </main>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

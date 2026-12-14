@@ -19,58 +19,37 @@ if (!empty(currentRole()) && currentRole() !== 'nouveau') {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Choisir mon profil — <?= e(APP_NAME) ?></title>
-<?php $extraCss = ['auth.css']; require __DIR__ . '/../includes/head_assets.php'; ?>
+<?php require __DIR__ . '/../includes/head_assets.php'; ?>
 </head>
-<body>
-<div class="auth">
-    <aside class="auth-brand">
-        <a class="auth-logo" href="<?= APP_URL ?>/pages/index.php">
-            <span class="nx-mark" aria-hidden="true"><?= e(mb_substr(APP_NAME, 0, 1)) ?></span>
-            <?= e(APP_NAME) ?>
-        </a>
-        <div class="auth-pitch">
-            <h2>Bienvenue, <?= e($user['prenom_utilisateur']) ?>.</h2>
-            <p>Dernière étape : dites-nous comment vous allez utiliser <?= e(APP_NAME) ?>.</p>
-        </div>
-        <p class="auth-place mb-0"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i> Abidjan, Côte d'Ivoire</p>
-    </aside>
-
-    <main class="auth-main">
-        <div class="auth-form auth-form-wide">
-            <h1 class="auth-title">Choisissez votre profil</h1>
-            <p class="auth-sub">Ce choix est définitif. Pour avoir les deux profils, il faudra créer un second compte.</p>
-
+<body class="mq-auth-body">
+<div class="mq-auth">
+    <main class="mq-auth-main">
+        <div class="mq-auth-box">
+            <div>
+                <h1>Bienvenue, <?= e($user['prenom_utilisateur']) ?>.</h1>
+                <p class="mq-auth-lead">Dernière étape : dites-nous comment vous allez utiliser <?= e(APP_NAME) ?>. Ce choix est définitif.</p>
+            </div>
             <?= flashHtml() ?>
-
-            <form action="../actions/choose_role_action.php" method="POST" id="roleForm">
-                <input type="hidden" name="csrf_token" value="<?= csrfToken() ?>">
-
-                <fieldset class="role-pick">
-                    <legend class="visually-hidden">Profil</legend>
-                    <label class="role-card">
+            <form action="../actions/choose_role_action.php" method="POST" class="mq-auth-form">
+                <?= csrfField() ?>
+                <fieldset class="mq-roles">
+                    <legend>Votre profil</legend>
+                    <label>
                         <input type="radio" name="role" value="client" required>
-                        <span class="role-ico" aria-hidden="true"><i class="bi bi-search"></i></span>
-                        <span class="role-text">
-                            <strong>Client</strong>
-                            <span>Je cherche un prestataire pour un service : coiffure, plomberie, cours…</span>
-                        </span>
-                        <i class="bi bi-check-circle-fill role-check" aria-hidden="true"></i>
+                        <strong>Client</strong>
+                        <span>Je cherche un prestataire pour un service : coiffure, plomberie, cours…</span>
                     </label>
-                    <label class="role-card">
+                    <label>
                         <input type="radio" name="role" value="prestataire" required>
-                        <span class="role-ico" aria-hidden="true"><i class="bi bi-tools"></i></span>
-                        <span class="role-text">
-                            <strong>Prestataire</strong>
-                            <span>Je propose mes services et je veux trouver des clients. Mon profil sera vérifié par l'équipe.</span>
-                        </span>
-                        <i class="bi bi-check-circle-fill role-check" aria-hidden="true"></i>
+                        <strong>Prestataire</strong>
+                        <span>Je propose mes services. Mon profil sera vérifié par l'équipe avant la mise en ligne de mes offres.</span>
                     </label>
                 </fieldset>
-
-                <button type="submit" class="btn btn-primary auth-submit mt-4">Continuer vers mon espace <i class="bi bi-arrow-right" aria-hidden="true"></i></button>
+                <button type="submit" class="mq-btn is-green mq-auth-submit">Continuer vers mon espace</button>
             </form>
         </div>
     </main>
+    <?= mqAuthAside('Le bon pro, près de chez vous.', 'Pour avoir les deux profils, il faudra créer un second compte.') ?>
 </div>
 </body>
 </html>

@@ -23,7 +23,6 @@ $stmt->execute([$user['id_utilisateur']]);
 $lieu = $stmt->fetch() ?: [];
 $lieuTxt = implode(', ', array_filter([$lieu['nom_quartier'] ?? '', $lieu['nom_ville'] ?? '']));
 
-$notes = [5 => 'Excellent', 4 => 'Très bien', 3 => 'Satisfaisant', 2 => 'Décevant', 1 => 'À éviter'];
 
 // Avis donnés, et missions terminées encore à noter (client)
 $avisDonnes = [];
@@ -82,142 +81,101 @@ if ($role === 'prestataire') {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mon profil — <?= e(APP_NAME) ?></title>
-<?php $extraCss = ['app.css']; require __DIR__ . '/../includes/head_assets.php'; ?>
+<?php require __DIR__ . '/../includes/head_assets.php'; ?>
 </head>
-<body>
+<body class="mq-app">
 
-<?php include __DIR__ . '/../includes/navbar.php'; ?>
+<?php include __DIR__ . '/../includes/navbar.php';
+$nomComplet = trim($user['prenom_utilisateur'] . ' ' . $user['nom_utilisateur']);
+?>
 
-<main class="container ax-main">
+<main class="mq-main mq-pf-page">
     <?= flashHtml() ?>
 
-    <header class="ax-head">
+    <div class="mq-head">
         <div>
-            <h1 class="ax-title">Mon profil</h1>
-            <p class="ax-sub"><?= $role === 'prestataire'
+            <h1 class="mq-h1">Mon profil</h1>
+            <p class="mq-lead mq-desk"><?= $role === 'prestataire'
                 ? 'Ces informations permettent à vos clients de vous reconnaître et de vous contacter.'
                 : 'Vos prestataires utilisent ces informations pour vous contacter et venir chez vous.' ?></p>
         </div>
-    </header>
+    </div>
 
-    <section class="ax-id">
-        <div class="ax-id-av" aria-hidden="true"><?= initials($user['prenom_utilisateur'] . ' ' . $user['nom_utilisateur']) ?></div>
-        <div>
-            <h2><?= e($user['prenom_utilisateur'] . ' ' . $user['nom_utilisateur']) ?></h2>
-            <div class="ax-id-tags">
-                <span class="ax-id-tag"><?= $role === 'admin' ? 'Administrateur' : ($role === 'prestataire' ? 'Prestataire' : 'Client') ?></span>
-                <?php if ($role === 'prestataire'): ?>
-                    <span class="ax-id-tag <?= $user['est_valide'] ? 'is-ok' : 'is-wait' ?>">
-                        <i class="bi <?= $user['est_valide'] ? 'bi-patch-check-fill' : 'bi-hourglass-split' ?>" aria-hidden="true"></i>
-                        <?= $user['est_valide'] ? 'Profil vérifié' : 'Vérification en cours' ?>
-                    </span>
-                <?php endif; ?>
-            </div>
-        </div>
-        <div class="ax-id-contact">
-            <span><i class="bi bi-envelope" aria-hidden="true"></i> <?= e($user['email_utilisateur']) ?></span>
-            <span><i class="bi bi-phone" aria-hidden="true"></i> <?= e($user['num_utilisateur']) ?></span>
-            <?php if ($lieuTxt !== ''): ?>
-                <span><i class="bi bi-geo-alt" aria-hidden="true"></i> <?= e($lieuTxt) ?></span>
-            <?php endif; ?>
-        </div>
-    </section>
-
-    <div class="ax-pf-grid">
-    <section class="ax-panel">
-        <div class="ax-panel-head">
-            <h2 class="ax-panel-title"><i class="bi bi-person-gear" aria-hidden="true"></i> Mes informations</h2>
-        </div>
-        <form action="<?= APP_URL ?>/actions/update_profile.php" method="POST" class="ax-form">
-            <input type="hidden" name="csrf_token" value="<?= csrfToken() ?>">
-            <div class="ax-panel-body">
-                <div class="row g-3">
-                    <div class="col-sm-6">
-                        <label class="form-label" for="prenom">Prénom</label>
-                        <input type="text" name="prenom" id="prenom" class="form-control" value="<?= e($user['prenom_utilisateur']) ?>" required autocomplete="given-name">
-                    </div>
-                    <div class="col-sm-6">
-                        <label class="form-label" for="nom">Nom</label>
-                        <input type="text" name="nom" id="nom" class="form-control" value="<?= e($user['nom_utilisateur']) ?>" required autocomplete="family-name">
-                    </div>
-                    <div class="col-sm-6">
-                        <label class="form-label" for="email">Adresse e-mail</label>
-                        <input type="email" name="email" id="email" class="form-control" value="<?= e($user['email_utilisateur']) ?>" required autocomplete="email">
-                    </div>
-                    <div class="col-sm-6">
-                        <label class="form-label" for="telephone">Téléphone</label>
-                        <input type="tel" name="telephone" id="telephone" class="form-control" value="<?= e($user['num_utilisateur']) ?>" required autocomplete="tel">
-                        <p class="ax-hint">Utilisé pour le contact WhatsApp.</p>
-                    </div>
-                    <div class="col-12">
-                        <label class="form-label" for="new_password">Nouveau mot de passe</label>
-                        <input type="password" name="new_password" id="new_password" class="form-control" placeholder="Laisser vide pour garder l'actuel" minlength="8" autocomplete="new-password">
-                    </div>
+    <section class="mq-id">
+        <div class="mq-id-rings" aria-hidden="true"></div>
+        <div class="mq-id-who">
+            <span class="mq-id-av<?= $role === 'prestataire' ? ' is-green' : '' ?>" aria-hidden="true"><?= e(initials($nomComplet)) ?></span>
+            <div>
+                <h2><?= e($nomComplet) ?></h2>
+                <div class="mq-id-tags">
+                    <span><?= $role === 'prestataire' ? 'Prestataire' : 'Client' ?></span>
+                    <?php if ($role === 'prestataire'): ?>
+                        <span class="<?= $user['est_valide'] ? 'is-green' : '' ?>"><?= $user['est_valide'] ? 'Profil vérifié' : 'Vérification en cours' ?></span>
+                    <?php endif; ?>
                 </div>
             </div>
-            <div class="ax-form-foot">
-                <button type="submit" class="btn btn-primary ax-btn">Enregistrer les modifications</button>
-            </div>
-        </form>
+        </div>
+        <div class="mq-id-contact">
+            <span><?= e($user['email_utilisateur']) ?></span>
+            <span><?= e($user['num_utilisateur']) ?></span>
+            <?php if ($lieuTxt !== ''): ?><span><?= e($lieuTxt) ?></span><?php endif; ?>
+        </div>
     </section>
 
-    <?php if ($role === 'prestataire'): ?>
-    <section class="ax-panel">
-        <div class="ax-panel-head">
-            <h2 class="ax-panel-title"><i class="bi bi-star" aria-hidden="true"></i> Derniers avis reçus</h2>
-            <a href="<?= APP_URL ?>/pages/mes_avis.php" class="ax-link">Tout voir</a>
-        </div>
-        <?php if (empty($avis)): ?>
-            <div class="ax-empty">
-                <div class="ax-empty-ico" aria-hidden="true"><i class="bi bi-star"></i></div>
-                <h3>Pas encore d'avis</h3>
-                <p>Vos clients pourront vous noter après chaque mission terminée.</p>
-            </div>
-        <?php else: ?>
-            <ul class="ax-pf-notes">
-                <?php foreach (array_slice($avis, 0, 3) as $av): $n = (int)$av['evaluation']; ?>
-                    <li>
-                        <strong><?= $n ?> sur 5, <?= e($notes[$n] ?? '') ?></strong>
-                        <?php if (!empty($av['commentaire'])): ?><p>« <?= e($av['commentaire']) ?> »</p><?php endif; ?>
-                        <small><?= e($av['prenom_utilisateur'] . ' ' . mb_substr((string)$av['nom_utilisateur'], 0, 1)) ?>., <?= e($av['titre_prestation']) ?></small>
-                    </li>
-                <?php endforeach; ?>
-            </ul>
-        <?php endif; ?>
-    </section>
-    <?php elseif ($role === 'client'): ?>
-    <section class="ax-panel">
-        <div class="ax-panel-head">
-            <h2 class="ax-panel-title"><i class="bi bi-star" aria-hidden="true"></i> Mes avis donnés</h2>
-        </div>
-        <?php if (empty($avisDonnes) && empty($aNoter)): ?>
-            <div class="ax-empty">
-                <div class="ax-empty-ico" aria-hidden="true"><i class="bi bi-star"></i></div>
-                <h3>Aucun avis pour l'instant</h3>
-                <p>Après une mission terminée, vous pourrez noter votre prestataire.</p>
-            </div>
-        <?php else: ?>
-            <ul class="ax-pf-notes">
-                <?php foreach ($aNoter as $c): ?>
-                    <li class="is-todo">
-                        <p>Votre mission « <?= e($c['titre_prestation']) ?> » avec <?= e($c['prenom_utilisateur'] . ' ' . mb_substr((string)$c['nom_utilisateur'], 0, 1)) ?>. attend votre note.</p>
-                        <a href="<?= APP_URL ?>/pages/avis.php?id_commande=<?= (int)$c['id_commande'] ?>" class="btn btn-primary btn-sm">Noter la mission</a>
-                    </li>
-                <?php endforeach; ?>
-                <?php foreach ($avisDonnes as $av): $n = (int)$av['note']; ?>
-                    <li>
-                        <strong><?= $n ?> sur 5, <?= e($notes[$n] ?? '') ?></strong>
-                        <?php if (!empty($av['commentaire'])): ?><p>« <?= e($av['commentaire']) ?> »</p><?php endif; ?>
-                        <small>Pour <?= e($av['prenom_utilisateur'] . ' ' . mb_substr((string)$av['nom_utilisateur'], 0, 1)) ?>., <?= e($av['titre_prestation']) ?></small>
-                    </li>
-                <?php endforeach; ?>
-            </ul>
-        <?php endif; ?>
-    </section>
-    <?php endif; ?>
+    <div class="mq-pf-cols">
+        <section class="mq-panel mq-pf-form">
+            <div class="mq-panel-head"><h2>Mes informations</h2></div>
+            <form action="<?= APP_URL ?>/actions/update_profile.php" method="POST">
+                <?= csrfField() ?>
+                <div class="mq-field"><label for="prenom">Prénom</label><input type="text" name="prenom" id="prenom" value="<?= e($user['prenom_utilisateur']) ?>" required autocomplete="given-name"></div>
+                <div class="mq-field"><label for="nom">Nom</label><input type="text" name="nom" id="nom" value="<?= e($user['nom_utilisateur']) ?>" required autocomplete="family-name"></div>
+                <div class="mq-field"><label for="email">Adresse e-mail</label><input type="email" name="email" id="email" value="<?= e($user['email_utilisateur']) ?>" required autocomplete="email"></div>
+                <div class="mq-field"><label for="telephone">Téléphone</label><input type="tel" name="telephone" id="telephone" value="<?= e($user['num_utilisateur']) ?>" required autocomplete="tel"></div>
+                <div class="mq-field is-full"><label for="new_password">Nouveau mot de passe</label><input type="password" name="new_password" id="new_password" placeholder="Laisser vide pour garder l'actuel" minlength="8" autocomplete="new-password"></div>
+                <button type="submit" class="mq-btn is-green">Enregistrer les modifications</button>
+            </form>
+        </section>
+
+        <section class="mq-panel mq-pf-side">
+            <?php if ($role === 'prestataire'): ?>
+                <div class="mq-panel-head"><h2>Derniers avis reçus</h2><a href="<?= APP_URL ?>/pages/mes_avis.php">Tout voir</a></div>
+                <div class="mq-pf-list">
+                    <?php if (empty($avis)): ?>
+                        <p class="mq-pf-wait">Vos clients pourront vous noter après chaque mission terminée.</p>
+                    <?php endif; ?>
+                    <?php foreach (array_slice($avis, 0, 2) as $i => $av): $n = (int)$av['evaluation']; ?>
+                        <div class="mq-pf-item<?= $i > 0 ? ' mq-desk' : '' ?>">
+                            <div><?= $n ?> sur 5, <?= e(MQ_NOTES[$n] ?? '') ?></div>
+                            <?php if (!empty($av['commentaire'])): ?><p>« <?= e($av['commentaire']) ?> »</p><?php endif; ?>
+                            <span><?= e(shortName($av['prenom_utilisateur'], $av['nom_utilisateur'])) ?>, <?= e($av['titre_prestation']) ?></span>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+            <?php else: ?>
+                <div class="mq-panel-head"><h2>Mes avis donnés</h2></div>
+                <div class="mq-pf-list">
+                    <?php foreach (array_slice($avisDonnes, 0, 3) as $av): $n = (int)$av['note']; ?>
+                        <div class="mq-pf-item">
+                            <div><?= $n ?> sur 5, <?= e(MQ_NOTES[$n] ?? '') ?></div>
+                            <?php if (!empty($av['commentaire'])): ?><p>« <?= e($av['commentaire']) ?> »</p><?php endif; ?>
+                            <span>Pour <?= e(shortName($av['prenom_utilisateur'], $av['nom_utilisateur'])) ?>, <?= e($av['titre_prestation']) ?></span>
+                        </div>
+                    <?php endforeach; ?>
+                    <?php if ($aNoter): $c = $aNoter[0]; ?>
+                        <div class="mq-pf-todo">
+                            <p><?= count($aNoter) > 1 ? count($aNoter) . ' missions terminées attendent votre note.' : 'Une mission terminée attend votre note.' ?></p>
+                            <a href="<?= APP_URL ?>/pages/avis.php?id_commande=<?= (int)$c['id_commande'] ?>" class="mq-btn is-outline is-sm">Noter la mission</a>
+                        </div>
+                    <?php elseif (!$avisDonnes): ?>
+                        <p class="mq-pf-wait">Après une mission terminée, vous pourrez noter votre prestataire.</p>
+                    <?php endif; ?>
+                </div>
+            <?php endif; ?>
+        </section>
     </div>
+
+    <a href="<?= e(APP_URL . '/actions/logout_action.php?token=' . csrfToken()) ?>" class="mq-btn is-outline mq-mob mq-logout">Se déconnecter</a>
 </main>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

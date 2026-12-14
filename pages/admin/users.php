@@ -20,8 +20,8 @@ $sql = "SELECT u.*, q.nom_quartier, v.nom_ville
 $params = [];
 
 if ($search) { 
-    $sql .= " AND (u.nom_utilisateur LIKE ? OR u.prenom_utilisateur LIKE ? OR u.email_utilisateur LIKE ?)";
-    $params = array_merge($params, ["%$search%","%$search%","%$search%"]); 
+    $sql .= " AND (u.nom_utilisateur LIKE ? OR u.prenom_utilisateur LIKE ? OR u.email_utilisateur LIKE ? OR u.num_utilisateur LIKE ?)";
+    $params = array_merge($params, ["%$search%","%$search%","%$search%","%$search%"]);
 }
 if ($rRole === 'prestataire') { $sql .= " AND u.est_prestataire = 1"; }
 if ($rRole === 'client')      { $sql .= " AND u.est_prestataire = 0 AND u.est_admin = 0"; }
@@ -35,6 +35,7 @@ $users = $stmt->fetchAll();
 $nb = count($users);
 $filtre = $search !== '' || $rRole !== '' || $valide !== -1;
 $returnQuery = $_SERVER['QUERY_STRING'] ?? '';
+$chips = ['' => 'Tous', 'client' => 'Clients', 'prestataire' => 'Prestataires'];
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -42,107 +43,98 @@ $returnQuery = $_SERVER['QUERY_STRING'] ?? '';
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Utilisateurs — <?= e(APP_NAME) ?></title>
-<?php $extraCss = ['app.css']; require __DIR__ . '/../../includes/head_assets.php'; ?>
+<?php require __DIR__ . '/../../includes/head_assets.php'; ?>
 </head>
-<body class="ax-admin">
+<body class="mq-app">
 
 <?php $adminActive = 'users'; require __DIR__ . '/../../includes/admin_nav.php'; ?>
 
-<main class="main-wrapper">
-    <header class="ax-head">
-        <div>
-            <h1 class="ax-title">Utilisateurs</h1>
-            <p class="ax-sub"><?= $nb ?> compte<?= $nb > 1 ? 's' : '' ?><?= $filtre ? ' correspondant' . ($nb > 1 ? 's' : '') . ' aux filtres' : ' au total' ?>.</p>
-        </div>
-    </header>
-
+<main class="mq-main mq-adm mq-users">
     <?= flashHtml() ?>
 
-    <section class="ax-panel">
-        <form method="GET" class="ax-filters" role="search">
-            <div class="ax-grow position-relative">
-                <label for="q" class="visually-hidden">Rechercher</label>
-                <input type="search" name="q" id="q" class="form-control" placeholder="Nom, prénom ou e-mail" value="<?= e($search) ?>">
-            </div>
-            <div class="ax-fixed">
-                <label for="role" class="visually-hidden">Rôle</label>
-                <select name="role" id="role" class="form-select">
-                    <option value="">Tous les rôles</option>
-                    <option value="client" <?= $rRole === 'client' ? 'selected' : '' ?>>Clients</option>
-                    <option value="prestataire" <?= $rRole === 'prestataire' ? 'selected' : '' ?>>Prestataires</option>
-                </select>
-            </div>
-            <div class="ax-fixed">
-                <label for="valide" class="visually-hidden">Statut</label>
-                <select name="valide" id="valide" class="form-select">
-                    <option value="-1">Tous les statuts</option>
-                    <option value="0" <?= $valide === 0 ? 'selected' : '' ?>>À valider</option>
-                    <option value="1" <?= $valide === 1 ? 'selected' : '' ?>>Validés</option>
-                </select>
-            </div>
-            <button type="submit" class="btn btn-primary ax-btn">Filtrer</button>
-            <?php if ($filtre): ?><a href="users.php" class="ax-link align-self-center">Effacer</a><?php endif; ?>
-        </form>
-
-        <?php if (!$users): ?>
-            <div class="ax-empty">
-                <div class="ax-empty-ico" aria-hidden="true"><i class="bi bi-search"></i></div>
-                <h3>Aucun compte trouvé</h3>
-                <p>Essayez un autre nom ou retirez un filtre.</p>
-            </div>
-        <?php else: ?>
-        <div class="table-responsive">
-            <table class="ax-table is-stack">
-                <thead>
-                    <tr><th>Utilisateur</th><th>Contact</th><th>Rôle</th><th>Statut</th><th class="text-end">Actions</th></tr>
-                </thead>
-                <tbody>
-                    <?php foreach ($users as $u): $nom = $u['prenom_utilisateur'] . ' ' . $u['nom_utilisateur']; ?>
-                    <tr>
-                        <td>
-                            <div class="ax-who">
-                                <span class="ax-av <?= $u['est_prestataire'] ? '' : 'is-indigo' ?>" aria-hidden="true"><?= e(initials($nom)) ?></span>
-                                <div class="min-w-0"><strong><?= e($nom) ?></strong><small>n° <?= (int)$u['id_utilisateur'] ?><?= !empty($u['nom_quartier']) ? ', ' . e($u['nom_quartier']) : '' ?></small></div>
-                            </div>
-                        </td>
-                        <td>
-                            <div class="fw-semibold text-break"><?= e($u['email_utilisateur']) ?></div>
-                            <small class="text-body-secondary"><?= e($u['num_utilisateur'] ?: 'Pas de téléphone') ?></small>
-                        </td>
-                        <td><?= $u['est_admin'] ? '<span class="ax-pill is-night">Admin</span>' : ($u['est_prestataire'] ? 'Prestataire' : 'Client') ?></td>
-                        <td>
-                            <?php if ($u['est_prestataire']): ?>
-                                <span class="ax-pill <?= $u['est_valide'] ? 'is-ok' : 'is-wait' ?>"><i class="bi <?= $u['est_valide'] ? 'bi-patch-check-fill' : 'bi-hourglass-split' ?>" aria-hidden="true"></i> <?= $u['est_valide'] ? 'Validé' : 'À valider' ?></span>
-                            <?php else: ?>
-                                <span class="ax-pill">Actif</span>
-                            <?php endif; ?>
-                        </td>
-                        <td class="text-end">
-                            <div class="d-inline-flex justify-content-end gap-2">
-                                <?php if ($u['est_prestataire'] && !$u['est_valide']): ?>
-                                    <form action="<?= APP_URL ?>/actions/admin/validate_provider.php" method="POST" class="m-0">
-                                        <?= csrfField() ?>
-                                        <input type="hidden" name="return_query" value="<?= e($returnQuery) ?>">
-                                        <input type="hidden" name="user_id" value="<?= (int)$u['id_utilisateur'] ?>">
-                                        <button type="submit" class="btn btn-primary ax-act"><i class="bi bi-check-lg" aria-hidden="true"></i> Valider</button>
-                                    </form>
-                                <?php endif; ?>
-                                <?php if (!$u['est_admin']): ?>
-                                    <form action="<?= APP_URL ?>/actions/admin/delete_user.php" method="POST" class="m-0" onsubmit="return confirm('Supprimer le compte de <?= e(addslashes($nom)) ?> ? Cette action est définitive.')">
-                                        <input type="hidden" name="csrf_token" value="<?= csrfToken() ?>">
-                                        <input type="hidden" name="user_id" value="<?= (int)$u['id_utilisateur'] ?>">
-                                        <button type="submit" class="ax-icon-btn is-danger" aria-label="Supprimer le compte de <?= e($nom) ?>"><i class="bi bi-trash3" aria-hidden="true"></i></button>
-                                    </form>
-                                <?php endif; ?>
-                            </div>
-                        </td>
-                    </tr>
-                    <?php endforeach; ?>
-                </tbody>
-            </table>
+    <div class="mq-head is-tight">
+        <div>
+            <h1 class="mq-h1">Utilisateurs</h1>
+            <p class="mq-lead">Validez les prestataires, supprimez un compte ou retrouvez un client.</p>
         </div>
-        <?php endif; ?>
+    </div>
+
+    <form role="search" method="GET" class="mq-ufilter">
+        <label for="q">Rechercher</label>
+        <input type="search" name="q" id="q" placeholder="Nom, e-mail ou téléphone" value="<?= e($search) ?>">
+        <label for="role" class="mq-sr">Rôle</label>
+        <select name="role" id="role">
+            <option value="">Tous les rôles</option>
+            <option value="client" <?= $rRole === 'client' ? 'selected' : '' ?>>Clients</option>
+            <option value="prestataire" <?= $rRole === 'prestataire' ? 'selected' : '' ?>>Prestataires</option>
+        </select>
+        <label for="valide" class="mq-sr">Statut</label>
+        <select name="valide" id="valide">
+            <option value="-1">Tous les statuts</option>
+            <option value="0" <?= $valide === 0 ? 'selected' : '' ?>>À valider</option>
+            <option value="1" <?= $valide === 1 ? 'selected' : '' ?>>Validés</option>
+        </select>
+        <button type="submit" class="mq-btn is-black">Filtrer</button>
+    </form>
+
+    <nav class="mq-uchips mq-mob" aria-label="Filtrer par rôle">
+        <?php foreach ($chips as $k => $label):
+            $qs = http_build_query(array_filter(['q' => $search, 'role' => $k])); ?>
+            <a href="users.php<?= $qs ? '?' . e($qs) : '' ?>"<?= $rRole === $k && $valide === -1 ? ' class="is-on" aria-current="true"' : '' ?>><?= $label ?></a>
+        <?php endforeach; ?>
+    </nav>
+
+    <?php if (!$users): ?>
+        <div class="mq-panel"><p class="mq-empty"><strong>Aucun utilisateur trouvé</strong><?= $filtre ? 'Essayez un autre nom ou retirez un filtre.' : 'Les comptes apparaîtront ici dès les premières inscriptions.' ?></p></div>
+    <?php else: ?>
+    <section class="mq-panel mq-utable">
+        <table class="mq-table">
+            <thead><tr>
+                <th scope="col" style="width:28%">Utilisateur</th>
+                <th scope="col" style="width:28%">Contact</th>
+                <th scope="col" style="width:14%">Rôle</th>
+                <th scope="col" style="width:14%">Statut</th>
+                <th scope="col" style="width:16%" class="is-end">Actions</th>
+            </tr></thead>
+            <tbody>
+            <?php foreach ($users as $u):
+                $nom  = $u['prenom_utilisateur'] . ' ' . $u['nom_utilisateur'];
+                $role = $u['est_admin'] ? 'Administrateur' : ($u['est_prestataire'] ? 'Prestataire' : 'Client');
+                $aValider = $u['est_prestataire'] && !$u['est_valide'];
+                [$stTxt, $stCls] = $aValider ? ['À valider', ''] : ($u['est_prestataire'] ? ['Vérifié', 'is-ok'] : ['Actif', 'is-ok']); ?>
+                <tr>
+                    <th scope="row">
+                        <span class="mq-av" aria-hidden="true"><?= e(initials($nom)) ?></span>
+                        <div><div class="mq-uname"><?= e($nom) ?></div><div class="mq-usub"><span class="mq-mob"><?= $role ?>, </span><?= e($u['nom_quartier'] ?? 'Non précisé') ?></div></div>
+                        <span class="mq-pill <?= $stCls ?> mq-mob"><?= $stTxt ?></span>
+                    </th>
+                    <td class="mq-ucontact"><div><?= e($u['email_utilisateur']) ?></div><div class="mq-usub"><?= e($u['num_utilisateur'] ?: 'Pas de téléphone') ?></div></td>
+                    <td class="mq-desk"><?= $role ?></td>
+                    <td class="mq-desk"><span class="mq-pill <?= $stCls ?>"><?= $stTxt ?></span></td>
+                    <td class="mq-uacts">
+                        <?php if ($aValider): ?>
+                            <form action="<?= APP_URL ?>/actions/admin/validate_provider.php" method="POST">
+                                <?= csrfField() ?>
+                                <input type="hidden" name="return_query" value="<?= e($returnQuery) ?>">
+                                <input type="hidden" name="user_id" value="<?= (int)$u['id_utilisateur'] ?>">
+                                <button type="submit" class="mq-btn is-green is-xs">Valider</button>
+                            </form>
+                        <?php endif; ?>
+                        <?php if (!$u['est_admin']): ?>
+                            <form action="<?= APP_URL ?>/actions/admin/delete_user.php" method="POST" data-nom="<?= e($nom) ?>"
+                                  onsubmit="return confirm('Supprimer le compte de ' + this.dataset.nom + ' ? Cette action est définitive.')">
+                                <?= csrfField() ?>
+                                <input type="hidden" name="user_id" value="<?= (int)$u['id_utilisateur'] ?>">
+                                <button type="submit" class="mq-btn is-outline is-xs">Supprimer</button>
+                            </form>
+                        <?php endif; ?>
+                    </td>
+                </tr>
+            <?php endforeach; ?>
+            </tbody>
+        </table>
     </section>
+    <?php endif; ?>
 </main>
 
 </body>

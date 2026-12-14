@@ -40,15 +40,21 @@ $flux = $db->query("
 
 // 4. Prestataires qui attendent une validation
 $aValider = $db->query("
-    SELECT u.id_utilisateur, u.prenom_utilisateur, u.nom_utilisateur, u.email_utilisateur, q.nom_quartier
+    SELECT u.id_utilisateur, u.prenom_utilisateur, u.nom_utilisateur, u.email_utilisateur, q.nom_quartier,
+           (SELECT s.nom_service FROM Prestation p JOIN Service s ON s.id_service = p.id_service
+            WHERE p.id_utilisateur = u.id_utilisateur ORDER BY p.id_prestation LIMIT 1) AS metier
     FROM Utilisateur u
     LEFT JOIN Quartier q ON q.id_quartier = u.id_quartier
     WHERE u.est_prestataire = 1 AND u.est_valide = 0
     ORDER BY u.id_utilisateur ASC LIMIT 5
 ")->fetchAll();
 
-$mois = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
-$aujourdhui = date('j') . ' ' . $mois[(int)date('n') - 1] . ' ' . date('Y');
+$nbAttente = (int)$stats['nb_en_attente'];
+$intro = match (true) {
+    $nbAttente > 1  => $nbAttente . ' prestataires attendent votre validation avant de pouvoir publier.',
+    $nbAttente == 1 => 'Un prestataire attend votre validation avant de pouvoir publier.',
+    default         => 'Aucun prestataire n\'attend de validation.',
+};
 $etapes = [
     ['En attente', (int)$flux['nb_attente'],   'is-wait'],
     ['En cours',   (int)$flux['nb_cours'],     'is-run'],
@@ -63,148 +69,87 @@ $totalCmd = max(1, array_sum(array_column($etapes, 1)));
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Administration — <?= e(APP_NAME) ?></title>
-<?php $extraCss = ['app.css']; require __DIR__ . '/../../includes/head_assets.php'; ?>
+<?php require __DIR__ . '/../../includes/head_assets.php'; ?>
 </head>
-<body class="ax-admin">
+<body class="mq-app">
 
 <?php $adminActive = 'dashboard'; require __DIR__ . '/../../includes/admin_nav.php'; ?>
 
-<main class="main-wrapper">
-    <header class="ax-head">
-        <div>
-            <h1 class="ax-title">Vue d'ensemble</h1>
-            <p class="ax-sub">Les comptes à valider, et l'argent qui circule sur <?= e(APP_NAME) ?>.</p>
-        </div>
-        <span class="ax-pill"><i class="bi bi-calendar3" aria-hidden="true"></i> <?= $aujourdhui ?></span>
-    </header>
-
+<main class="mq-main mq-adm">
     <?= flashHtml() ?>
 
-    <div class="row g-3 mb-4">
-        <div class="col-xl-5">
-            <div class="ax-wallet h-100">
-                <div class="ax-wallet-top">
-                    <span>Argent en séquestre</span>
-                    <i class="bi bi-shield-lock" aria-hidden="true"></i>
-                </div>
-                <div class="ax-wallet-amount"><?= formatMontant((float)$flux['en_sequestre']) ?><small>FCFA</small></div>
-                <div class="ax-wallet-foot">
-                    <span class="ax-wallet-note">Payé par les clients, pas encore versé.<br>Déjà versé aux prestataires : <strong class="text-white"><?= formatMontant((float)$flux['verse']) ?> FCFA</strong></span>
-                </div>
-            </div>
-        </div>
-        <div class="col-xl-7">
-            <div class="ax-stats">
-                <a class="ax-stat text-decoration-none" href="users.php?role=client">
-                    <div class="ax-stat-top">Clients <span class="ax-stat-ico"><i class="bi bi-people-fill" aria-hidden="true"></i></span></div>
-                    <div class="ax-stat-num"><?= (int)$stats['nb_clients'] ?></div>
-                </a>
-                <a class="ax-stat text-decoration-none" href="users.php?role=prestataire">
-                    <div class="ax-stat-top">Prestataires <span class="ax-stat-ico is-done"><i class="bi bi-briefcase-fill" aria-hidden="true"></i></span></div>
-                    <div class="ax-stat-num"><?= (int)$stats['nb_prestataires'] ?></div>
-                </a>
-                <a class="ax-stat text-decoration-none <?= $stats['nb_en_attente'] ? 'is-alert' : '' ?>" href="users.php?role=prestataire&amp;valide=0">
-                    <div class="ax-stat-top">À valider <span class="ax-stat-ico is-wait"><i class="bi bi-person-check" aria-hidden="true"></i></span></div>
-                    <div class="ax-stat-num"><?= (int)$stats['nb_en_attente'] ?></div>
-                </a>
-                <div class="ax-stat">
-                    <div class="ax-stat-top">Commandes <span class="ax-stat-ico is-run"><i class="bi bi-bag-check" aria-hidden="true"></i></span></div>
-                    <div class="ax-stat-num"><?= (int)$stats['nb_commandes'] ?></div>
-                </div>
-            </div>
+    <div class="mq-head">
+        <div>
+            <h1 class="mq-h1">Vue d'ensemble</h1>
+            <p class="mq-lead"><?= e($intro) ?></p>
         </div>
     </div>
 
-    <div class="row g-3 mb-4">
-        <div class="col-xl-7">
-            <section class="ax-panel h-100">
-                <div class="ax-panel-head">
-                    <h2 class="ax-panel-title"><i class="bi bi-person-check" aria-hidden="true"></i> Prestataires à valider</h2>
-                    <span class="ax-count"><?= (int)$stats['nb_en_attente'] ?></span>
-                </div>
-                <?php if (!$aValider): ?>
-                    <div class="ax-empty">
-                        <div class="ax-empty-ico" aria-hidden="true"><i class="bi bi-check2-all"></i></div>
-                        <h3>Rien en attente</h3>
-                        <p>Chaque nouveau prestataire apparaîtra ici avant de pouvoir publier des offres.</p>
-                    </div>
-                <?php else: ?>
-                    <ul class="ax-orders">
-                        <?php foreach ($aValider as $u): ?>
-                            <li class="ax-order ax-order-2">
-                                <div class="ax-order-main">
-                                    <span class="ax-av" aria-hidden="true"><?= e(initials($u['prenom_utilisateur'] . ' ' . $u['nom_utilisateur'])) ?></span>
-                                    <div class="min-w-0">
-                                        <div class="ax-order-title"><?= e($u['prenom_utilisateur'] . ' ' . $u['nom_utilisateur']) ?></div>
-                                        <div class="ax-order-meta text-truncate"><?= e($u['email_utilisateur']) ?><?= $u['nom_quartier'] ? ', ' . e($u['nom_quartier']) : '' ?></div>
-                                    </div>
-                                </div>
-                                <form action="<?= APP_URL ?>/actions/admin/validate_provider.php" method="POST" class="m-0">
-                                    <?= csrfField() ?>
-                                    <input type="hidden" name="return_query" value="role=prestataire&amp;valide=0">
-                                    <input type="hidden" name="user_id" value="<?= (int)$u['id_utilisateur'] ?>">
-                                    <button type="submit" class="btn btn-primary ax-act"><i class="bi bi-check-lg" aria-hidden="true"></i> Valider</button>
-                                </form>
-                            </li>
-                        <?php endforeach; ?>
-                    </ul>
-                    <?php if ($stats['nb_en_attente'] > count($aValider)): ?>
-                        <div class="ax-panel-foot"><a href="users.php?role=prestataire&amp;valide=0" class="ax-link">Voir les <?= (int)$stats['nb_en_attente'] ?> comptes en attente</a></div>
-                    <?php endif; ?>
-                <?php endif; ?>
-            </section>
-        </div>
-        <div class="col-xl-5">
-            <section class="ax-panel h-100">
-                <div class="ax-panel-head">
-                    <h2 class="ax-panel-title"><i class="bi bi-signpost-split" aria-hidden="true"></i> Commandes par étape</h2>
-                </div>
-                <div class="ax-panel-body">
-                    <div class="ax-split" aria-hidden="true">
-                        <?php foreach ($etapes as [$label, $n, $cls]): if (!$n) continue; ?>
-                            <span class="<?= $cls ?>" style="flex-grow: <?= $n ?>"></span>
-                        <?php endforeach; ?>
-                    </div>
-                    <ul class="ax-split-legend">
-                        <?php foreach ($etapes as [$label, $n, $cls]): ?>
-                            <li><span class="ax-split-dot <?= $cls ?>"></span><?= $label ?><strong><?= $n ?></strong><small><?= round($n * 100 / $totalCmd) ?> %</small></li>
-                        <?php endforeach; ?>
-                    </ul>
-                </div>
-            </section>
-        </div>
+    <div class="mq-strip">
+        <a href="users.php?role=client"><span>Clients</span><strong><?= (int)$stats['nb_clients'] ?></strong></a>
+        <a href="users.php?role=prestataire"><span>Prestataires</span><strong><?= (int)$stats['nb_prestataires'] ?></strong></a>
+        <a href="users.php?role=prestataire&amp;valide=0" class="is-hl"><span>À valider</span><strong class="is-green"><?= $nbAttente ?></strong></a>
+        <div><span>Commandes</span><strong><?= (int)$stats['nb_commandes'] ?></strong></div>
     </div>
 
-    <section class="ax-panel">
-        <div class="ax-panel-head">
-            <h2 class="ax-panel-title"><i class="bi bi-person-plus" aria-hidden="true"></i> Dernières inscriptions</h2>
-            <a href="users.php" class="ax-link">Tous les utilisateurs</a>
-        </div>
-        <div class="table-responsive">
-            <table class="ax-table is-stack">
-                <thead>
-                    <tr><th>Utilisateur</th><th>Rôle</th><th>Quartier</th><th>Statut</th><th class="text-end"><span class="visually-hidden">Ouvrir</span></th></tr>
-                </thead>
+    <div class="mq-adm-cols">
+        <section class="mq-panel is-adm mq-pend">
+            <div class="mq-panel-head"><h2>Prestataires à valider</h2><span class="mq-badge"><?= $nbAttente ?></span></div>
+            <?php if (!$aValider): ?>
+                <p class="mq-empty"><strong>Rien en attente</strong>Chaque nouveau prestataire apparaîtra ici avant de pouvoir publier des offres.</p>
+            <?php endif; ?>
+            <?php foreach ($aValider as $u):
+                $meta = implode(', ', array_filter([$u['metier'], $u['nom_quartier']])) ?: $u['email_utilisateur']; ?>
+                <div class="mq-pend-row">
+                    <span class="mq-av" aria-hidden="true"><?= e(initials($u['prenom_utilisateur'] . ' ' . $u['nom_utilisateur'])) ?></span>
+                    <div><strong><?= e($u['prenom_utilisateur'] . ' ' . $u['nom_utilisateur']) ?></strong><span><?= e($meta) ?></span></div>
+                    <form action="<?= APP_URL ?>/actions/admin/validate_provider.php" method="POST">
+                        <?= csrfField() ?>
+                        <input type="hidden" name="return_query" value="role=prestataire&amp;valide=0">
+                        <input type="hidden" name="user_id" value="<?= (int)$u['id_utilisateur'] ?>">
+                        <button type="submit" class="mq-btn is-green">Valider</button>
+                    </form>
+                </div>
+            <?php endforeach; ?>
+            <a href="users.php" class="mq-pend-all mq-mob">Voir tous les utilisateurs</a>
+        </section>
+
+        <section class="mq-panel is-adm mq-steps">
+            <div class="mq-panel-head"><h2>Commandes par étape</h2></div>
+            <div class="mq-steps-body">
+                <div class="mq-steps-bar" aria-hidden="true">
+                    <?php foreach ($etapes as [$label, $n, $cls]): if (!$n) continue; ?>
+                        <span class="<?= $cls ?>" style="flex-grow: <?= $n ?>"></span>
+                    <?php endforeach; ?>
+                </div>
+                <ul>
+                    <?php foreach ($etapes as [$label, $n, $cls]): ?>
+                        <li><i class="<?= $cls ?>" aria-hidden="true"></i><span><?= $label ?></span><strong class="<?= $cls ?>"><?= $n ?></strong><small><?= round($n * 100 / $totalCmd) ?> %</small></li>
+                    <?php endforeach; ?>
+                </ul>
+            </div>
+        </section>
+    </div>
+
+    <section class="mq-panel is-adm mq-desk">
+        <div class="mq-panel-head"><h2>Dernières inscriptions</h2><a href="users.php">Tous les utilisateurs</a></div>
+        <div class="mq-table-wrap">
+            <table class="mq-table">
+                <thead><tr><th scope="col" style="width:34%">Utilisateur</th><th scope="col" style="width:20%">Rôle</th><th scope="col" style="width:22%">Quartier</th><th scope="col" style="width:24%">Statut</th></tr></thead>
                 <tbody>
                     <?php foreach ($recents as $u): ?>
                     <tr>
+                        <th scope="row"><?= e($u['prenom_utilisateur'] . ' ' . $u['nom_utilisateur']) ?></th>
+                        <td><?= $u['est_admin'] ? 'Administrateur' : ($u['est_prestataire'] ? 'Prestataire' : 'Client') ?></td>
+                        <td><?= e($u['nom_quartier'] ?? 'Non précisé') ?></td>
                         <td>
-                            <div class="ax-who">
-                                <span class="ax-av <?= $u['est_prestataire'] ? '' : 'is-indigo' ?>" aria-hidden="true"><?= e(initials($u['prenom_utilisateur'] . ' ' . $u['nom_utilisateur'])) ?></span>
-                                <div class="min-w-0"><strong><?= e($u['prenom_utilisateur'] . ' ' . $u['nom_utilisateur']) ?></strong><small class="d-block text-truncate"><?= e($u['email_utilisateur']) ?></small></div>
-                            </div>
-                        </td>
-                        <td><?= $u['est_admin'] ? 'Admin' : ($u['est_prestataire'] ? 'Prestataire' : 'Client') ?></td>
-                        <td class="text-body-secondary"><?= e($u['nom_quartier'] ?? 'Non précisé') ?></td>
-                        <td>
-                            <?php if ($u['est_prestataire']): ?>
-                                <span class="ax-pill <?= $u['est_valide'] ? 'is-ok' : 'is-wait' ?>"><?= $u['est_valide'] ? 'Validé' : 'À valider' ?></span>
+                            <?php if ($u['est_prestataire'] && !$u['est_valide']): ?>
+                                <span class="mq-pill">À valider</span>
+                            <?php elseif ($u['est_prestataire']): ?>
+                                <span class="mq-pill is-ok">Vérifié</span>
                             <?php else: ?>
-                                <span class="ax-pill">Actif</span>
+                                <span class="mq-pill is-ok">Actif</span>
                             <?php endif; ?>
-                        </td>
-                        <td class="text-end">
-                            <a href="users.php?q=<?= urlencode($u['email_utilisateur']) ?>" class="ax-icon-btn" aria-label="Voir <?= e($u['prenom_utilisateur']) ?> dans la liste"><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
                         </td>
                     </tr>
                     <?php endforeach; ?>
@@ -214,6 +159,5 @@ $totalCmd = max(1, array_sum(array_column($etapes, 1)));
     </section>
 </main>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

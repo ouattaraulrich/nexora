@@ -67,128 +67,129 @@ $prestations = $stmt->fetchAll();
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Catalogue Services — <?= APP_NAME ?></title>
-<?php $extraCss = ['app.css']; require __DIR__ . '/../includes/head_assets.php'; ?>
+    <title><?= $role === 'prestataire' ? 'Mes offres' : 'Trouver un prestataire' ?> — <?= e(APP_NAME) ?></title>
+<?php require __DIR__ . '/../includes/head_assets.php'; ?>
 </head>
-<body>
+<body class="mq-app">
 
 <?php include __DIR__ . '/../includes/navbar.php'; ?>
 
-<main class="container ax-main">
+<?php if ($role === 'prestataire'): $nb = count($prestations); ?>
+<main class="mq-main">
     <?= flashHtml() ?>
 
-    <div class="sv-head">
+    <div class="mq-head mq-head-row">
         <div>
-            <h1><?= $role === 'prestataire' ? 'Mes offres' : 'Trouver un prestataire' ?></h1>
-            <p><?php if ($role === 'prestataire'): ?><?= count($prestations) ?> prestation<?= count($prestations) > 1 ? 's' : '' ?> publiée<?= count($prestations) > 1 ? 's' : '' ?>.<?php else: ?>Comparez les offres et les prix, puis commandez. Votre paiement reste protégé.<?php endif; ?></p>
+            <h1 class="mq-h1">Mes offres</h1>
+            <p class="mq-lead"><?= $nb ?> prestation<?= $nb > 1 ? 's' : '' ?> publiée<?= $nb > 1 ? 's' : '' ?>.</p>
         </div>
-        <?php if ($role === 'prestataire'): ?>
-            <?php if (!empty($user['est_valide'])): ?>
-                <a href="<?= APP_URL ?>/pages/create_prestation.php" class="btn btn-primary">
-                    <i class="bi bi-plus-lg me-1" aria-hidden="true"></i> Nouvelle offre
-                </a>
-            <?php else: ?>
-                <span class="badge bg-warning-subtle text-warning-emphasis rounded-pill px-3 py-2">
-                    <i class="bi bi-hourglass-split me-1" aria-hidden="true"></i> Compte en attente de validation
-                </span>
-            <?php endif; ?>
+        <?php if (!empty($user['est_valide'])): ?>
+            <a href="<?= APP_URL ?>/pages/create_prestation.php" class="mq-btn is-green">Nouvelle offre</a>
         <?php endif; ?>
     </div>
 
-    <?php if ($role !== 'prestataire'): ?>
-    <form method="GET" class="sv-search" role="search">
+    <?php if (!$prestations): ?>
+        <div class="mq-panel mq-empty">
+            <strong>Vous n'avez encore publié aucune offre</strong>
+            <?= !empty($user['est_valide']) ? 'Publiez votre première prestation : elle apparaîtra dans le catalogue.' : 'Vous pourrez publier dès que votre profil sera validé.' ?>
+        </div>
+    <?php else: ?>
+    <div class="mq-offers">
+        <?php foreach ($prestations as $p):
+            $on   = !empty($p['est_active']);
+            $prix = (float)($p['prix_prestation'] ?? 0); ?>
+        <article class="mq-offer<?= $on ? '' : ' is-off' ?>">
+            <div class="mq-offer-top">
+                <div><strong><?= e($p['nom_categorie']) ?></strong><span><?= e($p['nom_service']) ?></span></div>
+                <span class="mq-state<?= $on ? '' : ' is-off' ?>"><?= $on ? 'En ligne' : 'Désactivée' ?></span>
+            </div>
+            <div>
+                <h2><?= e($p['titre_prestation']) ?></h2>
+                <?php if (trim((string)$p['description_prestation']) !== ''): ?>
+                    <p><?= e(mb_strimwidth($p['description_prestation'], 0, 160, '…')) ?></p>
+                <?php endif; ?>
+            </div>
+            <div class="mq-offer-foot">
+                <span class="mq-offer-price"><?= $prix > 0 ? formatMontant($prix) . ' FCFA' : 'Sur devis' ?></span>
+                <a href="<?= APP_URL ?>/pages/edit_prestation.php?id=<?= (int)$p['id_prestation'] ?>" class="mq-btn is-outline is-xs">Modifier</a>
+                <form action="<?= APP_URL ?>/actions/toggle_service.php" method="POST">
+                    <?= csrfField() ?>
+                    <input type="hidden" name="prestation_id" value="<?= (int)$p['id_prestation'] ?>">
+                    <button type="submit" class="mq-btn is-black is-xs"><?= $on ? 'Masquer' : 'Remettre en ligne' ?></button>
+                </form>
+            </div>
+        </article>
+        <?php endforeach; ?>
+    </div>
+    <?php endif; ?>
+</main>
+
+<?php else: ?>
+<main class="mq-main mq-cat">
+    <?= flashHtml() ?>
+
+    <div class="mq-head is-tight">
+        <div>
+            <h1 class="mq-h1">Trouver un prestataire</h1>
+            <p class="mq-lead">Comparez les offres et les prix, puis envoyez votre demande.<span class="mq-desk"> Vous payez seulement quand vous le décidez.</span></p>
+        </div>
+    </div>
+
+    <form method="GET" class="mq-search" role="search">
         <?php if ($catId): ?><input type="hidden" name="categorie" value="<?= $catId ?>"><?php endif; ?>
-        <i class="bi bi-search" aria-hidden="true"></i>
-        <label class="visually-hidden" for="svQ">Rechercher une prestation</label>
-        <input type="search" id="svQ" name="q" placeholder="Tresses, fuite d'eau, cours de maths…" value="<?= e($search) ?>">
-        <button type="submit" class="btn btn-primary"><i class="bi bi-search d-sm-none" aria-hidden="true"></i><span>Rechercher</span></button>
+        <label for="cq" class="mq-sr">Rechercher une offre</label>
+        <input id="cq" type="search" name="q" value="<?= e($search) ?>" placeholder="Tresses, fuite d'eau, cours de maths…">
+        <button type="submit"><span class="mq-desk">Rechercher</span><span class="mq-mob">OK</span></button>
     </form>
 
-    <nav class="sv-chips" aria-label="Filtrer par catégorie">
-        <a class="sv-chip <?= $catId === 0 ? 'is-active' : '' ?>" href="?<?= http_build_query(array_filter(['q' => $search])) ?>" <?= $catId === 0 ? 'aria-current="true"' : '' ?>>Toutes</a>
+    <nav class="mq-cats" aria-label="Filtrer par catégorie">
+        <a class="<?= $catId === 0 ? 'is-on' : '' ?>" href="?<?= http_build_query(array_filter(['q' => $search])) ?>"<?= $catId === 0 ? ' aria-current="true"' : '' ?>>Toutes</a>
         <?php foreach ($categories as $c): $on = $catId === (int)$c['id_categorie']; ?>
-            <a class="sv-chip <?= $on ? 'is-active' : '' ?>" href="?<?= http_build_query(array_filter(['q' => $search, 'categorie' => (int)$c['id_categorie']])) ?>" <?= $on ? 'aria-current="true"' : '' ?>>
-                <i class="bi <?= e($c['icone_categorie'] ?: 'bi-tag') ?>" aria-hidden="true"></i> <?= e($c['nom_categorie']) ?>
-            </a>
+            <a class="<?= $on ? 'is-on' : '' ?>" href="?<?= http_build_query(array_filter(['q' => $search, 'categorie' => (int)$c['id_categorie']])) ?>"<?= $on ? ' aria-current="true"' : '' ?>><?= e($c['nom_categorie']) ?></a>
         <?php endforeach; ?>
     </nav>
-    <?php endif; ?>
 
-    <?php if ($prestations): ?>
-    <div class="sv-grid">
-        <?php foreach ($prestations as $p): $prix = (float)($p['prix_prestation'] ?? 0); ?>
-        <article class="sv-card<?= $role === 'prestataire' && empty($p['est_active']) ? ' is-off' : '' ?>">
-            <div class="sv-card-top">
-                <span class="sv-ico" aria-hidden="true"><i class="bi <?= e($p['icone_categorie'] ?: 'bi-tag') ?>"></i></span>
-                <div class="sv-cat"><?= e($p['nom_categorie']) ?><small><?= e($p['nom_service']) ?></small></div>
-                <?php if ($role === 'prestataire'): ?>
-                    <span class="sv-state <?= empty($p['est_active']) ? 'is-off' : '' ?>"><?= empty($p['est_active']) ? 'Masquée' : 'En ligne' ?></span>
-                <?php endif; ?>
+    <?php if (!$prestations): ?>
+        <div class="mq-panel mq-empty">
+            <strong>Aucune offre ne correspond à votre recherche</strong>
+            Essayez un autre mot ou une autre catégorie.
+            <br><a href="<?= APP_URL ?>/pages/services.php" class="mq-btn is-outline is-sm">Voir toutes les offres</a>
+        </div>
+    <?php else: ?>
+    <div class="mq-cards">
+        <?php foreach ($prestations as $p):
+            $prix = (float)($p['prix_prestation'] ?? 0);
+            $lieu = $p['nom_quartier'] ?? $p['nom_ville'] ?? '';
+            $note = !empty($p['nb_avis']) ? str_replace('.', ',', rtrim(rtrim((string)$p['note_moy'], '0'), '.')) . ' sur 5' : 'Nouveau'; ?>
+        <article class="mq-card">
+            <div class="mq-card-top">
+                <span class="mq-tagpill"><?= e($p['nom_categorie']) ?></span>
+                <span class="mq-card-rate"><?= e($note) ?></span>
             </div>
-
-            <h2><?= e($p['titre_prestation']) ?></h2>
-            <?php if (!empty($p['description_prestation'])): ?>
-                <p class="sv-desc"><?= e(mb_strimwidth($p['description_prestation'], 0, 140, '…')) ?></p>
-            <?php endif; ?>
-
-            <div class="sv-who">
-                <?php if ($role !== 'prestataire'): ?>
-                    <span class="d-inline-flex align-items-center gap-2">
-                        <span class="sv-av" aria-hidden="true"><?= e(mb_strtoupper(mb_substr((string)$p['prenom_utilisateur'], 0, 1))) ?></span>
-                        <?= e($p['prenom_utilisateur']) ?>
-                    </span>
-                    <span><i class="bi bi-geo-alt me-1" aria-hidden="true"></i><?= e($p['nom_quartier'] ?? $p['nom_ville'] ?? 'Côte d\'Ivoire') ?></span>
-                <?php endif; ?>
-                <?php if (!empty($p['nb_avis'])): ?>
-                    <span class="sv-rate"><i class="bi bi-star-fill me-1" aria-hidden="true"></i><?= e($p['note_moy']) ?>/5 <span>(<?= (int)$p['nb_avis'] ?> avis)</span></span>
-                <?php elseif ($role !== 'prestataire'): ?>
-                    <span class="text-muted fw-500">Nouveau</span>
-                <?php endif; ?>
+            <div>
+                <h2><?= e($p['titre_prestation']) ?></h2>
+                <p><?= e(shortName($p['prenom_utilisateur'], $p['nom_utilisateur']) . ($lieu ? ', ' . $lieu : '')) ?></p>
             </div>
-
-            <div class="sv-foot">
+            <div class="mq-card-foot">
                 <?php if ($prix > 0): ?>
-                    <div class="sv-price"><?= formatMontant($prix) ?> <small>FCFA</small></div>
-                <?php else: ?>
-                    <div class="sv-price is-quote">Prix sur devis</div>
-                <?php endif; ?>
-
-                <?php if ($role === 'client' && $prix > 0): ?>
+                    <span class="mq-card-price"><?= formatMontant($prix) ?> <small>FCFA</small></span>
                     <form action="<?= APP_URL ?>/actions/send_request.php" method="POST"
                           data-titre="<?= e($p['titre_prestation']) ?>"
                           onsubmit="return confirm('Commander : ' + this.dataset.titre + ' ?')">
                         <?= csrfField() ?>
                         <input type="hidden" name="prestation_id" value="<?= (int)$p['id_prestation'] ?>">
-                        <button type="submit" class="btn btn-primary">Commander</button>
+                        <button type="submit" class="mq-btn is-green is-buy">Commander</button>
                     </form>
-                <?php elseif ($role === 'prestataire'): ?>
-                    <div class="sv-actions">
-                        <a href="<?= APP_URL ?>/pages/edit_prestation.php?id=<?= (int)$p['id_prestation'] ?>" class="btn btn-outline-primary">Modifier</a>
-                        <form action="<?= APP_URL ?>/actions/toggle_service.php" method="POST">
-                            <?= csrfField() ?>
-                            <input type="hidden" name="prestation_id" value="<?= (int)$p['id_prestation'] ?>">
-                            <button type="submit" class="btn btn-dark"><?= empty($p['est_active']) ? 'Remettre en ligne' : 'Masquer' ?></button>
-                        </form>
-                    </div>
+                <?php else: ?>
+                    <span class="mq-card-price">Sur devis</span>
                 <?php endif; ?>
             </div>
         </article>
         <?php endforeach; ?>
     </div>
-    <?php else: ?>
-        <div class="sv-empty">
-            <i class="bi bi-search" aria-hidden="true"></i>
-            <?php if ($role === 'prestataire'): ?>
-                <p class="mb-3">Vous n'avez encore publié aucune prestation.</p>
-                <?php if (!empty($user['est_valide'])): ?><a href="<?= APP_URL ?>/pages/create_prestation.php" class="btn btn-primary">Publier ma première prestation</a><?php endif; ?>
-            <?php else: ?>
-                <p class="mb-3">Aucune prestation ne correspond à votre recherche.</p>
-                <a href="<?= APP_URL ?>/pages/services.php" class="btn btn-outline-primary">Voir toutes les prestations</a>
-            <?php endif; ?>
-        </div>
     <?php endif; ?>
 </main>
+<?php endif; ?>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

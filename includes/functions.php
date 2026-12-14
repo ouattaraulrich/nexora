@@ -64,20 +64,9 @@ function statusBadge(int $s): string {
 function flashHtml(): string {
     $flash = getFlash();
     if (!$flash) return '';
-
-    $map = [
-        'success' => 'alert-success',
-        'error'   => 'alert-danger',
-        'danger'  => 'alert-danger',
-        'warning' => 'alert-warning',
-        'info'    => 'alert-info',
-    ];
-    $cls = $map[$flash['type']] ?? 'alert-info';
-    $msg = e($flash['message']);
-
-    return "<div class='alert $cls d-flex align-items-center gap-2 mb-3'>
-                <i class='bi bi-info-circle-fill'></i> $msg
-            </div>";
+    $type = in_array($flash['type'], ['error', 'danger'], true) ? 'is-error'
+          : ($flash['type'] === 'success' ? 'is-ok' : 'is-info');
+    return "<div class='mq-flash $type' role='status'>" . e($flash['message']) . "</div>";
 }
 
 // ── CSRF ─────────────────────────────────────────────────

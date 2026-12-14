@@ -26,29 +26,26 @@ foreach ($services as $sv) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Créer une prestation — <?= e(APP_NAME) ?></title>
-<?php $extraCss = ['app.css']; require __DIR__ . '/../includes/head_assets.php'; ?>
+    <title>Nouvelle offre — <?= e(APP_NAME) ?></title>
+<?php require __DIR__ . '/../includes/head_assets.php'; ?>
 </head>
-<body>
+<body class="mq-app">
 <?php include __DIR__ . '/../includes/navbar.php'; ?>
 
-<main class="container ax-main">
-    <a href="<?= APP_URL ?>/pages/services.php" class="ax-back"><i class="bi bi-arrow-left" aria-hidden="true"></i> Mes offres</a>
+<main class="mq-main mq-po-page">
     <?= flashHtml() ?>
-
-    <header class="ax-head">
+    <a href="<?= APP_URL ?>/pages/services.php" class="mq-back">Retour à mes offres</a>
+    <div class="mq-head">
         <div>
-            <h1 class="ax-title">Nouvelle offre</h1>
-            <p class="ax-sub">Trois informations suffisent. La carte montre ce que les clients verront dans le catalogue.</p>
+            <h1 class="mq-h1">Nouvelle offre</h1>
+            <p class="mq-lead">Trois informations suffisent. La carte montre ce que les clients verront dans le catalogue.</p>
         </div>
-    </header>
-
+    </div>
 <?php
 $form = ['action' => APP_URL . '/actions/create_service.php', 'submit' => "Publier l'offre", 'p' => []];
 require __DIR__ . '/../includes/prestation_form.php';
 ?>
 </main>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
