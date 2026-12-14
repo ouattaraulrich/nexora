@@ -1173,3 +1173,241 @@ h2.mq-lp-split-head { margin: 0; }
     .mq-lp-foot { padding: 48px 16px 32px; }
     .mq-gd-steps h3 { font-size: 19px; }
 }
+
+/* ==========================================================================
+   Mouvement (assets/js/mq.js ajoute .mq-anim sauf si le système
+   demande moins d'animations)
+   ========================================================================== */
+@keyframes mq-rise { from { opacity: 0; translate: 0 22px; } to { opacity: 1; translate: none; } }
+@keyframes mq-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes mq-slide-l { from { opacity: 0; translate: -18px 0; } to { opacity: 1; translate: none; } }
+@keyframes mq-pop { 0% { opacity: 0; scale: .85; } 60% { opacity: 1; scale: 1.04; } 100% { scale: 1; } }
+@keyframes mq-word { from { translate: 0 105%; } to { translate: none; } }
+@keyframes mq-fill { from { scale: 0 1; } to { scale: 1 1; } }
+@keyframes mq-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -10px; } }
+@keyframes mq-bob-s { 0%, 100% { translate: 0 0; } 50% { translate: 0 -6px; } }
+@keyframes mq-spin-y { from { rotate: y 0deg; } to { rotate: y 360deg; } }
+@keyframes mq-floor { from { background-position: 0 0, 0 0; } to { background-position: 0 64px, 0 0; } }
+@keyframes mq-floor-s { from { background-position: 0 0, 0 0; } to { background-position: 0 48px, 0 0; } }
+@keyframes mq-marq { from { translate: 0 0; } to { translate: -50% 0; } }
+@keyframes mq-rings { 0%, 100% { scale: 1; opacity: 1; } 50% { scale: 1.08; opacity: .7; } }
+@keyframes mq-turn { to { rotate: 360deg; } }
+@keyframes mq-pulse { 0% { box-shadow: 0 0 0 0 rgba(0,168,98,.6); } 100% { box-shadow: 0 0 0 10px rgba(0,168,98,0); } }
+@keyframes mq-shine { from { translate: -120% 0; } to { translate: 220% 0; } }
+@keyframes mq-ripple { from { scale: 0; opacity: .35; } to { scale: 1; opacity: 0; } }
+@keyframes mq-track { 0%, 8% { background-size: 0 100%; } 22%, 86% { background-size: 100% 100%; } 100% { background-size: 100% 100%; opacity: 1; } }
+@keyframes mq-sheen { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+@keyframes mq-dialog { from { opacity: 0; translate: 0 24px; scale: .96; } to { opacity: 1; translate: none; scale: 1; } }
+@keyframes mq-star { 0% { scale: 1; } 40% { scale: 1.25; rotate: -8deg; } 100% { scale: 1; rotate: 0deg; } }
+@keyframes mq-tab { 0% { scale: .4 .6; } 60% { scale: 1.12 1; } 100% { scale: 1; } }
+@keyframes mq-nudge { 0%, 100% { translate: 0 0; } 50% { translate: 4px 0; } }
+
+/* --- Réactions (toujours actives, sauf mouvement réduit) ------------------ */
+.mq-anim .mq-btn, .mq-anim .mq-round {
+    position: relative; overflow: hidden;
+    translate: var(--bx, 0px) var(--by, 0px);
+    transition: translate .25s cubic-bezier(.2,.8,.2,1), background-color .2s, color .2s, box-shadow .25s;
+}
+.mq-anim .mq-btn:hover { box-shadow: 0 12px 24px -14px rgba(0,0,0,.55); }
+.mq-anim .mq-btn.is-green:hover { box-shadow: 0 14px 28px -12px rgba(0,168,98,.75); }
+.mq-anim .mq-btn:active, .mq-anim .mq-round:active { scale: .96; }
+.mq-anim .mq-btn.is-green::after, .mq-anim .mq-btn.is-black::after {
+    content: ""; position: absolute; inset: 0; width: 40%; pointer-events: none;
+    background: linear-gradient(100deg, transparent, rgba(255,255,255,.45), transparent);
+    translate: -120% 0;
+}
+.mq-anim .mq-btn.is-green:hover::after, .mq-anim .mq-btn.is-black:hover::after { animation: mq-shine .8s ease; }
+.mq-ripple { position: absolute; border-radius: 50%; background: currentColor; pointer-events: none; animation: mq-ripple .65s ease-out forwards; }
+.mq-anim .mq-nav a, .mq-anim .mq-tabs a, .mq-anim .mq-cats a, .mq-anim .mq-uchips a { position: relative; overflow: hidden; }
+
+.mq-anim .mq-nav a { transition: color .2s, background-color .25s, padding-left .25s; }
+.mq-anim .mq-nav a:hover:not(.is-active) { padding-left: 18px; background: #111; }
+.mq-anim .mq-nav a.is-active { animation: mq-fade .5s both; }
+
+.mq-anim .mq-tilt {
+    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s, translate .35s;
+    will-change: transform;
+}
+.mq-anim .mq-tilt:hover { transition-duration: .12s, .35s, .35s; }
+.mq-anim .mq-card.mq-tilt:hover, .mq-anim .mq-offer.mq-tilt:hover { translate: 0 -6px; box-shadow: 0 30px 50px -30px rgba(0,168,98,.5); }
+.mq-anim .mq-card.mq-tilt, .mq-anim .mq-offer.mq-tilt, .mq-anim .mq-lp-pro-card.mq-tilt { position: relative; }
+.mq-anim .mq-card.mq-tilt::after, .mq-anim .mq-offer.mq-tilt::after, .mq-anim .mq-lp-pro-card.mq-tilt::after {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .3s;
+    background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(0,168,98,.16), transparent 55%);
+}
+.mq-anim .mq-tilt:hover::after { opacity: 1; }
+.mq-anim .mq-lp-tilt.mq-tilt { transform: rotateY(calc(-9deg + var(--ry, 0deg))) rotateX(calc(5deg + var(--rx, 0deg))); }
+.mq-anim .mq-lp-pro-card.mq-tilt { transform: rotateY(calc(-12deg + var(--ry, 0deg))) rotateX(calc(6deg + var(--rx, 0deg))); }
+.mq-anim .mq-po-stage .mq-card.mq-tilt { transform: rotateY(calc(-6deg + var(--ry, 0deg))) rotateX(calc(4deg + var(--rx, 0deg))); }
+
+.mq-anim .mq-order { transition: background-color .25s; }
+.mq-anim .mq-order:hover { background: #fafbf9; }
+.mq-anim .mq-lp-cats a { transition: padding-left .3s cubic-bezier(.2,.8,.2,1); }
+.mq-anim .mq-lp-cats a:hover { padding-left: 10px; }
+.mq-anim .mq-lp-cats a:hover small { animation: mq-nudge .6s ease infinite; }
+.mq-anim .mq-svcs li, .mq-anim .mq-table tbody tr { transition: background-color .2s; }
+.mq-anim .mq-table tbody tr:hover { background: #fafbf9; }
+.mq-anim .mq-ctag { transition: background-color .2s, color .2s; }
+.mq-anim .mq-ctag:hover { background: #000; color: #fff; }
+.mq-anim .mq-ctag:hover button { color: #fff; }
+.mq-anim .mq-field input, .mq-anim .mq-field select, .mq-anim .mq-field textarea,
+.mq-anim .mq-suffix, .mq-anim .mq-search, .mq-anim .mq-ufilter input, .mq-anim .mq-cform input {
+    transition: border-color .2s, box-shadow .25s;
+}
+.mq-anim .mq-field input:focus, .mq-anim .mq-field select:focus, .mq-anim .mq-field textarea:focus,
+.mq-anim .mq-suffix:focus-within, .mq-anim .mq-ufilter input:focus, .mq-anim .mq-cform input:focus { box-shadow: 0 0 0 4px rgba(0,168,98,.18); }
+.mq-anim .mq-lp-search { transition: box-shadow .3s; }
+.mq-anim .mq-lp-search:focus-within { box-shadow: 0 0 0 6px rgba(0,168,98,.35); }
+
+.mq-anim .mq-stars label { transition: background-color .2s, scale .2s; }
+.mq-anim .mq-stars label:hover { scale: 1.08; }
+.mq-anim .mq-stars label.is-pop { animation: mq-star .45s cubic-bezier(.3,1.6,.5,1) both; animation-delay: calc(var(--k, 0) * 60ms); }
+.mq-anim .mq-roles label { transition: border-color .2s, box-shadow .2s, translate .2s; }
+.mq-anim .mq-roles label:hover { translate: 0 -2px; }
+
+.mq-anim .mq-dialog[open] { animation: mq-dialog .35s cubic-bezier(.2,.8,.2,1); }
+.mq-anim .mq-dialog[open]::backdrop { animation: mq-fade .3s; }
+.mq-anim .mq-lp-faq details[open] p { animation: mq-rise .45s cubic-bezier(.2,.8,.2,1); }
+.mq-anim .mq-lp-faq summary { transition: color .2s; }
+.mq-anim .mq-lp-faq summary:hover { color: var(--mq-ink); }
+
+.mq-anim .mq-flash { animation: mq-rise .5s cubic-bezier(.2,.8,.2,1) both; transition: opacity .4s, max-height .5s, padding .5s, margin .5s; max-height: 200px; overflow: hidden; }
+.mq-anim .mq-flash.is-out { opacity: 0; max-height: 0; padding-top: 0; padding-bottom: 0; margin: 0 !important; }
+
+.mq-progress { position: fixed; top: 0; left: 0; right: 0; height: 3px; background: var(--mq-green); transform-origin: 0 50%; transform: scaleX(0); z-index: 50; pointer-events: none; }
+
+/* --- Entrées en cascade (espace connecté, admin, connexion) --------------- */
+.mq-anim .mq-main > * { animation: mq-rise .7s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--n, 0) * 90ms + 60ms); }
+.mq-anim .mq-side .mq-logo, .mq-anim .mq-side-brand { animation: mq-slide-l .6s both; }
+.mq-anim .mq-wallet { animation: mq-pop .6s .1s both; }
+.mq-anim .mq-nav > * { animation: mq-slide-l .5s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--n, 0) * 55ms + 150ms); }
+.mq-anim .mq-side-foot { animation: mq-fade .8s .5s both; }
+.mq-anim .mq-top { animation: mq-fade .5s both; }
+.mq-anim .mq-tabs > * { animation: mq-rise .5s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--n, 0) * 50ms + 100ms); }
+.mq-anim .mq-tabs a.is-active span { animation: mq-tab .55s cubic-bezier(.3,1.5,.5,1) .35s both; }
+
+.mq-anim .mq-strip > *, .mq-anim .mq-cards > *, .mq-anim .mq-offers > *, .mq-anim .mq-orders > *,
+.mq-anim .mq-moves > *, .mq-anim .mq-revs > *, .mq-anim .mq-pend > *, .mq-anim .mq-table tbody > *,
+.mq-anim .mq-pf-list > *, .mq-anim .mq-po-form > *, .mq-anim .mq-ctags > *, .mq-anim .mq-svcs > *,
+.mq-anim .mq-flows > *, .mq-anim .mq-score ul > *, .mq-anim .mq-steps ul > *, .mq-anim .mq-adm-cols > *,
+.mq-anim .mq-pf-cols > *, .mq-anim .mq-wal-top > * {
+    animation: mq-rise .6s cubic-bezier(.2,.8,.2,1) both;
+    animation-delay: calc(var(--n, 0) * 70ms + 250ms);
+}
+.mq-anim .mq-stars > * { animation: mq-pop .5s cubic-bezier(.3,1.5,.5,1) both; animation-delay: calc(var(--n, 0) * 70ms + 300ms); }
+.mq-anim .mq-strip > a:hover { background: #111; }
+.mq-anim .mq-strip > .is-hl strong { animation: mq-bob-s 2.6s ease-in-out 1.2s infinite; }
+
+.mq-anim .mq-track li::before { transform-origin: 0 50%; animation: mq-fill .7s cubic-bezier(.2,.8,.2,1) both; }
+.mq-anim .mq-track li:nth-child(2)::before { animation-delay: .12s; }
+.mq-anim .mq-track li:nth-child(3)::before { animation-delay: .24s; }
+.mq-anim .mq-track li:nth-child(4)::before { animation-delay: .36s; }
+.mq-anim .mq-order { --d: calc(var(--n, 0) * 70ms + 450ms); }
+.mq-anim .mq-order .mq-track li::before { animation-delay: calc(var(--d) + 0ms); }
+.mq-anim .mq-order .mq-track li:nth-child(2)::before { animation-delay: calc(var(--d) + 120ms); }
+.mq-anim .mq-order .mq-track li:nth-child(3)::before { animation-delay: calc(var(--d) + 240ms); }
+.mq-anim .mq-order .mq-track li:nth-child(4)::before { animation-delay: calc(var(--d) + 360ms); }
+.mq-anim .mq-track li.is-paid::before { box-shadow: 0 0 0 0 rgba(0,168,98,.6); }
+.mq-anim .mq-steps-bar span, .mq-anim .mq-bar span { transform-origin: 0 50%; animation: mq-fill 1s cubic-bezier(.2,.8,.2,1) .5s both; }
+.mq-anim .mq-steps-bar span:nth-child(2) { animation-delay: .62s; }
+.mq-anim .mq-steps-bar span:nth-child(3) { animation-delay: .74s; }
+.mq-anim .mq-steps-bar span:nth-child(4) { animation-delay: .86s; }
+.mq-anim .mq-score ul > li:nth-child(2) .mq-bar span { animation-delay: .6s; }
+.mq-anim .mq-score ul > li:nth-child(3) .mq-bar span { animation-delay: .7s; }
+.mq-anim .mq-score ul > li:nth-child(4) .mq-bar span { animation-delay: .8s; }
+.mq-anim .mq-score ul > li:nth-child(5) .mq-bar span { animation-delay: .9s; }
+
+.mq-anim .mq-balance-rings, .mq-anim .mq-id-rings { animation: mq-rings 5s ease-in-out infinite; }
+.mq-anim .mq-balance .mq-coin { animation: mq-spin-y 6s linear infinite, mq-bob 3.2s ease-in-out infinite; }
+.mq-anim .mq-id-av { animation: mq-pop .7s cubic-bezier(.3,1.5,.5,1) .3s both; }
+.mq-anim .mq-id-tags span.is-green { animation: mq-pulse 2s ease-out 1s 3; }
+.mq-anim .mq-av { transition: scale .25s; }
+.mq-anim .mq-order:hover .mq-av, .mq-anim .mq-pend-row:hover .mq-av { scale: 1.08; }
+.mq-anim .mq-round.is-wa:hover { animation: mq-bob-s .8s ease-in-out infinite; }
+
+/* Mots des titres (masqués le temps que le script les découpe) */
+.mq-anim .mq-lp-hero h1:not([data-split]), .mq-anim .mq-h1:not([data-split]),
+.mq-anim .mq-auth-box h1:not([data-split]), .mq-anim .mq-auth-pitch h2:not([data-split]) { visibility: hidden; }
+.mq-w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .12em; margin-bottom: -.12em; }
+.mq-w > span { display: inline-block; }
+.mq-anim .mq-h1 .mq-w > span, .mq-anim .mq-auth-box h1 .mq-w > span, .mq-anim .mq-auth-pitch h2 .mq-w > span {
+    animation: mq-word .8s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i, 0) * 70ms + 100ms);
+}
+.mq-anim .mq-main > .mq-head { animation: none; }
+.mq-anim .mq-head .mq-lead, .mq-anim .mq-head .mq-btn, .mq-anim .mq-head .mq-pill { animation: mq-fade .7s .35s both; }
+
+/* Connexion */
+.mq-anim .mq-auth-floor { animation: mq-floor 3s linear infinite; }
+.mq-anim .mq-auth-coin { animation: mq-spin-y 7s linear infinite, mq-bob 3.4s ease-in-out infinite; }
+.mq-anim .mq-auth-box > * { animation: mq-rise .7s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--n, 0) * 90ms + 100ms); }
+.mq-anim .mq-auth-box > div:has(h1) { animation: none; }
+.mq-anim .mq-auth-lead { animation: mq-fade .8s .4s both; }
+.mq-anim .mq-auth-form > * { animation: mq-rise .6s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--n, 0) * 70ms + 350ms); }
+.mq-anim .mq-auth-pitch p { animation: mq-fade .8s .6s both; }
+.mq-anim .mq-auth-pitch ol > * { animation: mq-slide-l .6s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--n, 0) * 140ms + 800ms); }
+.mq-anim .mq-auth-pitch li > span.is-green { animation: mq-pulse 2s ease-out 1.6s infinite; }
+.mq-anim .mq-auth-brand { animation: mq-fade .8s both; }
+
+/* --- Accueil -------------------------------------------------------------- */
+.mq-anim .mq-lp-top { animation: mq-fade .6s both; }
+.mq-anim .mq-lp-floor { animation: mq-floor 2.6s linear infinite; translate: 0 calc(var(--sy, 0px) * .25); }
+.mq-anim .mq-lp-place { animation: mq-rise .6s .05s both; }
+.mq-anim .mq-lp-hero h1 .mq-w > span { animation: mq-word .9s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i, 0) * 90ms + 150ms); }
+.mq-anim .mq-lp-hero-text > * { animation: mq-rise .8s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--n, 0) * 120ms + 650ms); }
+.mq-anim .mq-lp-checks > * { animation: mq-slide-l .6s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--n, 0) * 110ms + 1050ms); }
+.mq-anim .mq-lp-checks li::before { animation: mq-pulse 2.2s ease-out infinite; animation-delay: calc(var(--n, 0) * 400ms + 1.6s); }
+.mq-anim .mq-lp-stage { animation: mq-rise 1.1s cubic-bezier(.2,.8,.2,1) .5s both; }
+.mq-anim .mq-lp-ticket { animation: mq-bob 6s ease-in-out 1.6s infinite; }
+.mq-anim .mq-lp-coin { animation: mq-spin-y 5s linear infinite, mq-bob 3s ease-in-out infinite; }
+.mq-anim .mq-lp-float.is-a { animation: mq-pop .6s cubic-bezier(.3,1.5,.5,1) 1.1s both, mq-bob-s 3.6s ease-in-out 1.8s infinite; }
+.mq-anim .mq-lp-float.is-b { animation: mq-pop .6s cubic-bezier(.3,1.5,.5,1) 1.35s both, mq-bob-s 4.2s ease-in-out 2.1s infinite; }
+.mq-anim .mq-lp-ticket-who > div:nth-child(2) span { animation: mq-pulse 2s ease-out 2s infinite; }
+.mq-anim .mq-lp-ticket-track li::before {
+    background: var(--mq-line) linear-gradient(#000, #000) no-repeat 0 0 / 0 100%;
+    animation: mq-track 7s cubic-bezier(.5,0,.2,1) infinite;
+}
+.mq-anim .mq-lp-ticket-track li:nth-child(1)::before { animation-delay: 1.6s; }
+.mq-anim .mq-lp-ticket-track li:nth-child(2)::before { animation-delay: 2.1s; }
+.mq-anim .mq-lp-ticket-track li:nth-child(3)::before { animation-delay: 2.6s; }
+.mq-anim .mq-lp-ticket-track li:nth-child(4)::before { animation-delay: 3.1s; background-image: linear-gradient(var(--mq-green), var(--mq-green)); }
+
+.mq-marq { display: inline-flex; animation: mq-marq 38s linear infinite; }
+.mq-marq.is-rev { animation-direction: reverse; animation-duration: 44s; }
+.mq-marq > span { padding-right: .3em; }
+.mq-lp-ribbons > div:hover .mq-marq { animation-play-state: paused; }
+
+.mq-anim .mq-rv { opacity: 0; translate: 0 34px; transition: opacity .8s cubic-bezier(.2,.8,.2,1), translate .8s cubic-bezier(.2,.8,.2,1); transition-delay: calc(var(--rv, 0) * 90ms); }
+.mq-anim .mq-rv.mq-on { opacity: 1; translate: none; }
+.mq-anim .mq-lp-ribbons > .mq-rv { translate: 0 0; }
+.mq-anim .mq-lp-h2 .mq-w > span, .mq-anim .mq-lp-cta h2 .mq-w > span { translate: 0 105%; transition: translate .9s cubic-bezier(.2,.8,.2,1); transition-delay: calc(var(--i, 0) * 60ms); }
+.mq-anim .mq-lp-h2.mq-on .mq-w > span, .mq-anim .mq-lp-cta h2.mq-on .mq-w > span { translate: none; }
+.mq-anim .mq-lp-steps li { position: relative; }
+.mq-anim .mq-lp-steps li > span { transition: scale .5s cubic-bezier(.3,1.6,.5,1) .3s; scale: .3; }
+.mq-anim .mq-lp-steps li.mq-on > span { scale: 1; transition-delay: calc(var(--rv, 0) * 90ms + 300ms); }
+.mq-anim .mq-lp-steps li.is-green.mq-on > span { animation: mq-pulse 2s ease-out 1.5s infinite; }
+.mq-anim .mq-lp-pro-card { animation: mq-bob 5.5s ease-in-out infinite; }
+.mq-anim .mq-lp-pro-who em { animation: mq-pulse 2.2s ease-out infinite; }
+.mq-anim .mq-lp-pro-card li { transition: translate .3s; }
+.mq-anim .mq-lp-pro-card li:hover { translate: 6px 0; }
+.mq-anim .mq-lp-cta {
+    background: linear-gradient(120deg, #00a862, #12c47c, #00a862, #009456);
+    background-size: 300% 300%; animation: mq-sheen 9s ease-in-out infinite;
+}
+.mq-anim .mq-lp-cta.mq-rv { animation: mq-sheen 9s ease-in-out infinite; }
+.mq-anim .mq-gd-steps li > span { transition: scale .5s cubic-bezier(.3,1.6,.5,1); scale: .3; }
+.mq-anim .mq-gd-steps li.mq-on > span { scale: 1; transition-delay: calc(var(--rv, 0) * 90ms + 250ms); }
+.mq-anim .mq-lp-links a { position: relative; transition: color .2s; }
+.mq-anim .mq-lp-links a::after { content: ""; position: absolute; left: 0; right: 0; bottom: -6px; height: 2px; background: var(--mq-green); scale: 0 1; transform-origin: 0 50%; transition: scale .3s cubic-bezier(.2,.8,.2,1); }
+.mq-anim .mq-lp-links a:hover::after { scale: 1 1; }
+.mq-anim .mq-lp-foot a { transition: color .2s; }
+
+@media (max-width: 991.98px) {
+    .mq-anim .mq-lp-floor, .mq-anim .mq-auth-floor { animation-name: mq-floor-s; }
+    .mq-anim .mq-lp-ticket { animation-name: mq-bob-s; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .mq-rv { opacity: 1 !important; translate: none !important; }
+}
