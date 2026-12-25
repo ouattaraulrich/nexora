@@ -3,6 +3,8 @@
 Plateforme de mise en relation entre clients et prestataires de services en Côte d'Ivoire.
 PHP 8.2 sans framework, MySQL 8, Bootstrap 5.
 
+**Site en ligne :** https://nexora-ci.onrender.com (hébergé sur Render, plan gratuit : le premier chargement peut prendre une minute)
+
 ## Lancer le projet en local
 
 Avec Docker (recommandé) :
