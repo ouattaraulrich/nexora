@@ -1,8 +1,9 @@
 services:
   - type: web
-    name: nexora-php
-    env: docker
+    name: nexora-ci
+    runtime: docker
     plan: free
+    region: frankfurt
     dockerfilePath: ./Dockerfile
     branch: main
     autoDeploy: true
@@ -12,31 +13,21 @@ services:
       - key: APP_NAME
         value: Nexora
       - key: APP_URL
-        fromService:
-          type: web
-          name: nexora-php
-          property: host
+        value: https://nexora-ci.onrender.com
+      - key: WALLET_DEMO_RECHARGE
+        value: "1"
+      # Render n'a pas de MySQL géré : la base est un MySQL externe (Aiven), en connexion chiffrée.
+      - key: DB_SSL
+        value: "1"
       - key: DB_HOST
-        fromDatabase:
-          name: nexora-db
-          property: host
+        sync: false
+      - key: DB_PORT
+        sync: false
       - key: DB_NAME
-        fromDatabase:
-          name: nexora-db
-          property: database
+        sync: false
       - key: DB_USER
-        fromDatabase:
-          name: nexora-db
-          property: user
+        sync: false
       - key: DB_PASS
-        fromDatabase:
-          name: nexora-db
-          property: password
+        sync: false
       - key: OPENAI_API_KEY
-        sync: false   # À saisir manuellement dans le dashboard Render
-
-databases:
-  - name: nexora-db
-    plan: free
-    databaseName: service_db
-    user: nexora_user
+        sync: false
