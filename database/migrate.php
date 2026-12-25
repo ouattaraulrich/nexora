@@ -30,7 +30,7 @@ for ($i = 1; $i <= $tries; $i++) {
         );
         break;
     } catch (PDOException $e) {
-        out("   [$i/$tries] Base non joignable, nouvel essai dans 3 s...");
+        out("   [$i/$tries] Base non joignable (" . DB_HOST . ":" . DB_PORT . ", ssl=" . (DB_PDO_SSL ? "oui" : "non") . ") : " . $e->getMessage());
         sleep(3);
     }
 }
