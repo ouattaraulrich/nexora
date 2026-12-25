@@ -9,7 +9,8 @@ function getDB(): PDO {
             $pdo = new PDO(
                 "mysql:host=" . DB_HOST . ";port=" . DB_PORT . ";dbname=" . DB_NAME . ";charset=" . DB_CHARSET,
                 DB_USER,
-                DB_PASS
+                DB_PASS,
+                DB_PDO_SSL
             );
             $pdo->setAttribute(PDO::ATTR_ERRMODE,            PDO::ERRMODE_EXCEPTION);
             $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);

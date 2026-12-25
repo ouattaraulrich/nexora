@@ -35,6 +35,11 @@ define('DB_USER',    env('DB_USER',    'root'));
 define('DB_PASS',    env('DB_PASS',    ''));
 define('DB_PORT',    env('DB_PORT',    '3306'));
 define('DB_CHARSET', env('DB_CHARSET', 'utf8mb4'));
+// DB_SSL=1 pour les MySQL hébergés (Aiven, TiDB) qui exigent une connexion chiffrée.
+// shortcut: certificat serveur non vérifié (Aiven a sa propre CA), fournir la CA du fournisseur pour vérifier.
+define('DB_PDO_SSL', env('DB_SSL', '0') === '1'
+    ? [PDO::MYSQL_ATTR_SSL_CA => '/etc/ssl/certs/ca-certificates.crt', PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT => false]
+    : []);
 
 // --- Application ---
 define('APP_NAME', env('APP_NAME', 'Nexora'));
