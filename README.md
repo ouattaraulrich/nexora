@@ -48,6 +48,7 @@ Voir `.env.example`. Les principales :
 - `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS` : connexion à la base.
 - `OPENAI_API_KEY` : clé de l'API OpenAI pour le chatbot NexoBot.
 - `WALLET_DEMO_RECHARGE` : `1` (valeur par défaut) autorise la recharge sans vrai paiement, en mode démo.
+- `DEMO_DATA` : `1` ajoute des prestations d'exemple au catalogue à chaque démarrage. Pour les enlever, mettre `0` puis lancer `php database/demo.php --retirer`.
 
 ## Déploiement
 

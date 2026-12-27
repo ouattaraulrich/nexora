@@ -16,6 +16,8 @@ services:
         value: https://nexora-ci.onrender.com
       - key: WALLET_DEMO_RECHARGE
         value: "1"
+      - key: DEMO_DATA
+        value: "1"
       # Render n'a pas de MySQL géré : la base est un MySQL externe (Aiven), en connexion chiffrée.
       - key: DB_SSL
         value: "1"

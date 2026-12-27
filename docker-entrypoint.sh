@@ -19,7 +19,14 @@ sed -i "s/:80/:$PORT/g" /etc/apache2/sites-available/000-default.conf
 if [ -z "$DB_HOST" ]; then
     echo "⚠️  DB_HOST non défini. L'initialisation de la base de données est sautée."
 else
-    ( php /var/www/html/database/migrate.php 20 || echo "❌ Migration de la base échouée." ) &
+    (
+        if php /var/www/html/database/migrate.php 20; then
+            # DEMO_DATA=1 : prestations d'exemple dans le catalogue
+            if [ "$DEMO_DATA" = "1" ]; then php /var/www/html/database/demo.php || true; fi
+        else
+            echo "❌ Migration de la base échouée."
+        fi
+    ) &
 fi
 
 # --- 3. Lancement d'Apache ---
